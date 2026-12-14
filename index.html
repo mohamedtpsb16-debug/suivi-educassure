@@ -393,6 +393,7 @@ var GROUPS=[
   {id:'cb',   ic:'phone', ttl:'Personnes à rappeler', hint:'Tu avais prévu de les rappeler aujourd\'hui.', btn:'Appeler'},
   {id:'msg',  ic:'mail', ttl:'Premiers messages', hint:'Nouvelle fiche ou nouvelle étape : le message est prêt.', btn:'Envoyer'},
   {id:'rel',  ic:'repeat', ttl:'Relances', hint:'Pas encore de réponse : on relance gentiment.', btn:'Relancer'},
+  {id:'call', ic:'phone', ttl:'Relances par appel', hint:'Toujours pas de réponse au message : cette fois, on appelle.', btn:'Appeler'},
   {id:'maj',  ic:'edit', ttl:'À mettre à jour', hint:'Dis comment ça s\'est passé pour garder le suivi juste.', btn:'Mettre à jour'}
 ];
 var TPL=[
@@ -401,7 +402,7 @@ var TPL=[
  ['📅 Proposer un RDV','Bonjour {p}, je vous propose un rendez-vous à notre agence pour étudier votre projet ensemble. Quel jour et quelle heure vous conviennent cette semaine ?'],
  ['📄 Documents','Bonjour {p}, pour avancer sur votre dossier, merci de nous envoyer : copie du passeport (ou CNIB), derniers bulletins et relevés de notes, diplômes obtenus. Vous pouvez les envoyer ici en photo ou en PDF.'],
  ['📍 Nous trouver','Bonjour {p}, nous sommes à Kalgondé, derrière la Brigade des Sapeurs-Pompiers. Nous pouvons également vous envoyer la localisation.'],
- ['☎️ Contacts','Educ\'Assure — WhatsApp : +226 68 53 53 94 · Appels : 51 63 44 44 / 54 44 00 44 · E-mail : assureeduc@gmail.com. N\'hésitez pas à passer nous voir !'],
+ ['☎️ Contacts','Educ\'Assure — WhatsApp : +226 51 63 44 44 · Appels : 51 63 44 44 / 54 44 00 44 · E-mail : assureeduc@gmail.com. N\'hésitez pas à passer nous voir !'],
  ['🙏 Merci','Bonjour {p}, merci pour votre confiance ! Nous restons disponibles pour toute question.']
 ];
 
@@ -521,6 +522,7 @@ function groupBase(p){
   if(p.callback && p.callback<=today()) return 'cb';
   if(p.action==='Message à envoyer') return 'msg';
   if(p.action==='RELANCER') return 'rel';
+  if(p.action==='APPELER') return 'call';
   if(p.action==='RDV passé' || p.action.indexOf('Passer')===0) return 'maj';
   return '';
 }
@@ -631,7 +633,7 @@ function auPays(p){ p=String(p||'').trim(); if(!p||/,|\/| et |autre|sais pas|ind
   if(aux.indexOf(p)>=0) return 'aux '+p; if(au.indexOf(p)>=0) return 'au '+p; if(a.indexOf(p)>=0) return 'à '+p; if(/^[AEIOUÉÈÊÂÎÔÛY]/i.test(p)||/e$/.test(p)) return 'en '+p; return 'au '+p; }
 function perso(t,p){ return dates(String(t||'')).split('{nom}').join(p.nom.trim()).split('{formation}').join((mainDetail(p)||'langue').toLowerCase())
   .split('{service}').join((mainDetail(p)||'votre demande').toLowerCase()).split('{destination}').join(enDest(destOf(p))); }
-var DUE=['Message à envoyer','RELANCER','RAPPEL RDV'];
+var DUE=['Message à envoyer','RELANCER','RAPPEL RDV','APPELER'];
 function gbSub(p){ return S.gb.kind==='Études'?destOf(p):mainDetail(p); }
 function gbCands(){ var g=S.gb, won=['Perdu','Inscrit et payé','Dossier ouvert','Terminé','En cours'];
   var L=all().filter(function(p){ if(p.kind!==g.kind||p.numBad) return false;
@@ -748,7 +750,8 @@ function card(p,g){
   var act='';
   if(g && canWrite()){
     if(g.id==='num') act='<button class="b orange" data-act="fixnum" data-k="'+k+'">📵 '+g.btn+'</button>';
-    else if(g.id==='cb'&&!canSend()) act='';
+    else if((g.id==='cb'||g.id==='call')&&!canSend()) act='';
+    else if(g.id==='call') act='<a class="b pri" href="tel:+'+esc(p.num)+'" data-act="call" data-k="'+k+'">'+ICO.tel+'Appeler</a>';
     else if(g.id==='cb'&&p.cbWhy==='RDV manqué') act='<button class="b wa" data-act="reprog" data-k="'+k+'">'+ICO.wa+'Reprogrammer</button><a class="b soft" href="tel:+'+esc(p.num)+'" data-act="call" data-k="'+k+'" style="flex:0 0 auto;padding:11px 14px">'+ICO.tel+'</a>';
     else if(g.id==='cb') act='<a class="b pri" href="tel:+'+esc(p.num)+'" data-act="call" data-k="'+k+'">'+ICO.tel+'Appeler</a>';
     else if(g.id==='maj') act='<button class="b orange" data-act="open" data-k="'+k+'" data-ft="suivi">'+ICO.pen+(p.action==='RDV passé'?'Comment s\'est passé le RDV ?':p.action==='Passer en veille'?'Passer en veille ?':'Classer en perdu ?')+'</button>';
@@ -761,7 +764,7 @@ function card(p,g){
     '<div class="cinfo"><div class="nm">'+esc(p.nom)+'</div><div class="nmr">'+flags+'<div class="sub">'+esc(sub.join(' · '))+'</div></div></div></div>'+
     (canSend()?'<div class="rbs"><a class="rb wa" href="'+waUrl(p.num)+'" target="_blank" rel="noopener" title="WhatsApp">'+ICO.wa+'</a><a class="rb" href="tel:+'+esc(p.num)+'" data-act="call" data-k="'+k+'" title="Appeler">'+ICO.tel+'</a></div>':'')+'</div>';
   return '<div class="card"><div class="ctop" data-act="open" data-k="'+k+'"><div class="av '+AV[p.kind]+'">'+esc(initials(p.nom))+'</div>'+
-    '<div class="cinfo"><div class="nm">'+esc(p.nom)+'</div><div class="sub">'+esc(sub.join(' · '))+(g&&g.id==='rel'?' · relance '+(p.rel+1)+'/'+p.maxRel:'')+'</div></div>'+(flags?'<span class="fls">'+flags+'</span>':'')+'</div>'+
+    '<div class="cinfo"><div class="nm">'+esc(p.nom)+'</div><div class="sub">'+esc(sub.join(' · '))+(g&&g.id==='rel'?' · relance '+(p.rel+1)+'/'+p.maxRel:g&&g.id==='call'?' · relance '+(p.rel+1)+'/'+p.maxRel+' par appel':'')+'</div></div>'+(flags?'<span class="fls">'+flags+'</span>':'')+'</div>'+
     (act?'<div class="cact">'+act+'<button class="b ghost" data-act="open" data-k="'+k+'">Fiche</button></div>':'')+'</div>';
 }
 
@@ -1455,7 +1458,7 @@ function bilan(du,au){
         tr(['Inscrits en anglais',list.filter(function(x){return x.kind==='Formations'&&x.etape==='Inscrit et payé'&&/Anglais/.test(mainDetail(x))}).length,ob('anglais').obj])+
         tr(['Inscrits en japonais',list.filter(function(x){return x.kind==='Formations'&&x.etape==='Inscrit et payé'&&/Japonais/.test(mainDetail(x))}).length,ob('japonais').obj])+
         tr(['Lycées visités',b.lycees.visitesTotal||0,ob('lycees').obj])+'</table>'+
-      '<div class="foot">Educ\'Assure · Kalgondé, derrière la brigade des sapeurs-pompiers, Ouagadougou · WhatsApp +226 68 53 53 94 · assureeduc@gmail.com<br>Bilan généré le '+fd(today())+' depuis l\'application de suivi.</div></div>';
+      '<div class="foot">Educ\'Assure · Kalgondé, derrière la brigade des sapeurs-pompiers, Ouagadougou · WhatsApp +226 51 63 44 44 · assureeduc@gmail.com<br>Bilan généré le '+fd(today())+' depuis l\'application de suivi.</div></div>';
     pr.innerHTML=h; pr.scrollTop=0;
   }).catch(function(e){ pr.className='hide'; err(e); });
 }
