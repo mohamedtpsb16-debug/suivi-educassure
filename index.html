@@ -368,6 +368,7 @@ details.sf[open] summary:after{transform:rotate(270deg)}
 <div id="print" class="hide"></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 var API='https://script.google.com/macros/s/AKfycbzfvLiFU8IE-GTQ3zO8PU5iuPGVtyzQabbeIbq4WukPozalpnaHG8FY6HO4w_Ah/exec';
 var S={pin:'',data:null,tab:'today',kind:'Tous',q:'',etape:'',dash:null,team:null,period:'sem',cur:null,ftab:'',showOubli:false,newKind:'Études',parts:null,pf:'todo',pq:''};
@@ -509,7 +510,7 @@ function hello(){ var d=S.data; $('hello').textContent='Bonjour '+d.user+' 👋'
 function load(force){ if(!S.parts||S.tab==='part') loadParts(); if(S.tab==='dash') loadDash();
   if(!S.dep||force) run('getDepenses',S.pin).then(function(d){ S.dep=d; store('ea_dep',JSON.stringify(d)); if(S.tab==='today') render(); }).catch(function(){});
   var zip=typeof DecompressionStream!=='undefined';
-  return Q.then(function(){ return run('getData',S.pin,!!force,zip); }).then(unpack).then(function(d){ S.data=d; hello(); keep(); render(); loadRap(S.tab==='rap'?(S.rapDay||today()):null); if(d.ecriture) loadRap(lastWorkday()); }).catch(err); }
+  return Q.then(function(){ return run('getData',S.pin,!!force,zip); }).then(unpack).then(function(d){ S.data=d; hello(); keep(); render(); pushInit(); loadRap(S.tab==='rap'?(S.rapDay||today()):null); if(d.ecriture) loadRap(lastWorkday()); }).catch(err); }
 /* Données reçues compressées (gzip) : ≈ 8 fois moins à télécharger. On y applique les fiches modifiées depuis. */
 function unpack(d){
   if(!d||!d.z) return d;
@@ -702,7 +703,7 @@ function renderToday(list,todo){
   var shown=todo.filter(function(p){return S.kind==='Tous'||p.kind===S.kind});
   var done=Number(stored(doneKey()))||0, tot=done+todo.length, pct=tot?Math.round(done/tot*100):100;
   var h=depRappel()+'<div class="hero slim"><div class="hl"><span>'+(todo.length?'<b>'+todo.length+'</b> action'+(todo.length>1?'s':'')+' pour aujourd\'hui':'<b>Tout est à jour</b> 🎉')+'</span>'+(done?'<span>'+done+' faite'+(done>1?'s':'')+'</span>':'')+'</div>'+
-    '<div class="prog"><i style="width:'+pct+'%"></i></div></div>'+rapBox()+groupeBox()+gbLinks()+
+    '<div class="prog"><i style="width:'+pct+'%"></i></div></div>'+pushCard()+rapBox()+groupeBox()+gbLinks()+
     (canWrite()&&!canSend()?'<div class="grp-hint" style="margin:0 2px 10px">ℹ️ Ton accès permet de consulter, ajouter et mettre à jour les fiches et les partenaires. Les messages sont envoyés par Mohamed ou Sandrine.</div>':'');
   GROUPS.forEach(function(g){
     if(g.id==='rdv'){ h+=agenda(g); return; }
@@ -747,6 +748,51 @@ function rapForm(day,me){
     '<div class="cact"><button class="b pri" data-act="rapsend" data-d="'+day+'">'+(me.rapport&&!me.rapport.statut?'Mettre à jour mon rapport':'Envoyer mon rapport')+'</button>'+(auj?'':'<button class="b ghost" data-act="raplate0">Plus tard</button>')+'</div>'+
     (S.rapNo?'<div class="hint" style="margin:12px 0 6px">Pas de rapport '+(auj?'aujourd\'hui':'ce jour-là')+' ? Choisis :</div><div class="cact" style="flex-wrap:wrap">'+['Absent(e)','En congé','Rien de particulier'].map(function(x){return '<button class="b soft" data-act="rapstat" data-d="'+day+'" data-s="'+x+'">'+x+'</button>';}).join('')+'</div>'
       :'<button class="rlink" data-act="rapno" style="margin-top:8px">Pas de rapport '+(auj?'aujourd\'hui':'ce jour-là')+' ?</button>')+link+'</div>';
+}
+/* Notifications directes de l'appli (OneSignal) : chaque téléphone est rattaché à sa personne. */
+var OS_APP='92ae9082-7640-406d-ba47-faf283f8dc2b';
+function isIos(){ return /iPhone|iPad|iPod/.test(navigator.userAgent); }
+function isInstalled(){ return navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function pushInit(){
+  if(!S.data||!S.data.pushId||S.osInit||location.protocol!=='https:') return; S.osInit=1;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(function(OS){
+    return OS.init({appId:OS_APP, serviceWorkerPath:'suivi-educassure/sw.js', serviceWorkerParam:{scope:'/suivi-educassure/'}})
+      .then(function(){ S.os=OS; return OS.login(S.data.pushId); })
+      .then(function(){ try{ OS.User.PushSubscription.addEventListener('change',function(){ render(); }); }catch(e){} render(); })
+      .catch(function(e){ S.osErr=String(e&&e.message||e); });
+  });
+}
+function pushState(){ // 'on' | 'off' | 'ios' (iPhone sans écran d'accueil) | 'no' (non pris en charge) | 'wait'
+  if(isIos() && !isInstalled()) return 'ios';
+  if(!S.os) return S.osErr?'no':'wait';
+  try{ if(!S.os.Notifications.isPushSupported()) return 'no'; return (S.os.Notifications.permission && S.os.User.PushSubscription.optedIn)?'on':'off'; }catch(e){ return 'no'; }
+}
+function pushOn(){
+  if(!S.os){ toast('Un instant, réessaie dans quelques secondes.'); return; }
+  S.os.Notifications.requestPermission().then(function(){ return S.os.User.PushSubscription.optIn(); })
+    .then(function(){ render(); toast(pushState()==='on'?'Notifications activées ✓':'Autorise les notifications dans les réglages du téléphone.'); })
+    .catch(function(){ toast('Autorise les notifications dans les réglages du téléphone.'); });
+}
+function pushCard(){ // petite carte douce sur « Aujourd'hui », jusqu'à activation ou « Plus tard »
+  if(!S.data||!S.data.pushOn||stored('ea_pushno')) return '';
+  var st=pushState(); if(st==='on'||st==='no'||st==='wait') return '';
+  return '<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>🔔 Reçois les rappels <b>directement sur ce téléphone</b>.</span>'+
+    '<span style="margin-left:auto;display:flex;gap:6px">'+(st==='ios'?'<button class="rlink" data-act="pushhow">Comment ?</button>':'<button class="rlink" data-act="pushon">Activer</button>')+
+    '<button class="rlink" data-act="pushno" style="color:var(--mut)">Plus tard</button></span></div>';
+}
+function pushBox(){
+  var st=pushState(), h='<div style="font-weight:600;margin:0 0 8px">🔔 Notifications de l\'appli</div>';
+  if(!S.data.pushOn) h+='<div class="hint" style="margin:0 0 10px">Bientôt disponibles : Mohamed termine le réglage.</div>';
+  else if(st==='on') h+='<div class="hint" style="margin:0 0 10px;color:var(--ink)">✓ Activées sur ce téléphone.</div><div class="cact"><button class="b soft" data-act="testP">Tester</button></div>';
+  else if(st==='ios') h+='<div class="hint" style="margin:0 0 10px;color:var(--ink)">Sur iPhone, ajoute d\'abord l\'appli à l\'écran d\'accueil : touche <b>Partager</b> puis <b>« Sur l\'écran d\'accueil »</b>. Ouvre-la ensuite depuis l\'icône et reviens ici.</div>';
+  else if(st==='no') h+='<div class="hint" style="margin:0 0 10px">Ce navigateur ne prend pas en charge les notifications. Ouvre l\'appli avec Chrome (Android) ou depuis l\'écran d\'accueil (iPhone).</div>';
+  else if(st==='wait') h+='<div class="hint" style="margin:0 0 10px">Chargement…</div>';
+  else h+='<div class="hint" style="margin:0 0 10px;color:var(--ink)">Reçois les nouvelles fiches et tes rappels directement sur ce téléphone, sans autre appli.</div><div class="cact"><button class="b pri" data-act="pushon">Activer les notifications</button></div>';
+  if(S.data.user==='Mohamed') h+=(!S.data.pushOn||S.pushKey)
+    ?'<label class="lbl" style="margin-top:10px">Clé OneSignal'+(S.data.pushOn?' (nouvelle)':' (à coller une seule fois)')+'</label><input class="in" id="os-key" type="password" autocomplete="off" placeholder="os_v2_app_…"><div class="cact"><button class="b soft" data-act="pushsave">Enregistrer</button></div>'
+    :'<button class="rlink" data-act="pushkey" style="margin-top:8px">Changer la clé OneSignal</button>';
+  return h;
 }
 function rapBox(){
   if(!canWrite()) return '';
@@ -1172,10 +1218,10 @@ function renderDash(list){
       '<div class="cact"><button class="b soft" data-act="bilan" data-m="'+pm+'">📄 Bilan de '+mn(pm)+'</button></div></div></details>';
   }
   var Tp=S.data.ntfy;
-  h+='<details class="fold"><summary><span class="st">'+IC('gear')+'Notifications et compte</span></summary><div class="in2"><div class="hint" style="margin:0 0 10px;color:var(--ink);font-size:13.5px">Installe l\'appli gratuite <b>ntfy</b>, touche <b>+</b> et colle ce nom :</div>'+
+  h+='<details class="fold"'+(S.pushOpen?' open':'')+'><summary><span class="st">'+IC('gear')+'Notifications et compte</span></summary><div class="in2">'+pushBox()+'<details style="margin-top:16px"><summary class="hint" style="cursor:pointer">Ancienne méthode : appli ntfy</summary><div style="margin-top:10px"><div class="hint" style="margin:0 0 10px;color:var(--ink);font-size:13.5px">Installe l\'appli gratuite <b>ntfy</b>, touche <b>+</b> et colle ce nom :</div>'+
     '<div class="msg" style="text-align:center;font-weight:600;user-select:all">'+esc(Tp)+'</div>'+
     '<div class="cact"><button class="b soft" data-act="copyT">Copier</button><button class="b soft" data-act="testN">Tester</button></div>'+
-    (S.data.ntfyMe?'<div class="hint" style="margin:14px 0 8px;color:var(--ink);font-size:13.5px">Pour <b>ton</b> rappel de rapport du jour, ajoute aussi ce nom dans ntfy (il n\'est envoyé qu\'à toi) :</div><div class="msg" style="text-align:center;font-weight:600;user-select:all">'+esc(S.data.ntfyMe)+'</div><div class="cact"><button class="b soft" data-act="copyMe">Copier</button></div>':'')+
+    (S.data.ntfyMe?'<div class="hint" style="margin:14px 0 8px;color:var(--ink);font-size:13.5px">Pour <b>ton</b> rappel de rapport du jour, ajoute aussi ce nom dans ntfy (il n\'est envoyé qu\'à toi) :</div><div class="msg" style="text-align:center;font-weight:600;user-select:all">'+esc(S.data.ntfyMe)+'</div><div class="cact"><button class="b soft" data-act="copyMe">Copier</button></div>':'')+'</div></details>'+
     (S.data.user==='Mohamed'?codesBox():'')+
     '<button class="more" style="margin-top:14px" data-act="logout">Se déconnecter</button></div></details>';
   $('main').innerHTML=h;
@@ -1659,6 +1705,13 @@ document.addEventListener('click',function(e){
     case 'bprint': window.print(); break;
     case 'bclose': $('print').className='hide'; try{ if(history.state&&history.state.ea==='print') history.back(); }catch(x){} break;
     case 'pcopy': try{ navigator.clipboard.writeText(el.getAttribute('data-l')).then(function(){toast('Lien copié ✓')}); }catch(x){ toast(esc(el.getAttribute('data-l'))); } break;
+    case 'pushon': pushOn(); break;
+    case 'pushno': store('ea_pushno','1'); render(); break;
+    case 'pushhow': S.pushOpen=1; tab('dash'); break;
+    case 'pushkey': S.pushKey=1; S.pushOpen=1; render(); break;
+    case 'pushsave': var k=val('os-key'); if(!k||k.trim().length<20){ toast('Colle la clé complète.'); break; }
+      run('setPushKey',S.pin,k.trim()).then(function(){ S.data.pushOn=true; S.pushKey=0; S.pushOpen=1; render(); toast('Clé enregistrée ✓'); }).catch(err); break;
+    case 'testP': run('testNotif',S.pin,'push').then(function(){ toast('Notification envoyée ✓ Elle arrive dans quelques secondes.'); }).catch(err); break;
     case 'testN': run('testNotif',S.pin).then(function(){ toast('Notification envoyée ✓'); }).catch(err); break;
   }
 });

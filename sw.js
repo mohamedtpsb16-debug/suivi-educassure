@@ -2,7 +2,9 @@
  * - la page : réseau d'abord (toujours la dernière version), copie gardée si pas de réseau ;
  * - logo, icônes, polices : copie gardée (plus rapide en 3G) ;
  * - les données (script.google.com) ne passent jamais par ici. */
-var V = 'ea-v30';
+// Notifications directes de l'appli (OneSignal) : même fichier, même portée que l'appli.
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* hors-ligne : l'appli s'ouvre quand même */ }
+var V = 'ea-v36';
 var BASE = ['./', 'index.html', 'logo.png', 'icon-192.png', 'icon-180.png', 'manifest.json'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(BASE); }).then(function () { return self.skipWaiting(); }));
@@ -12,7 +14,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || /script\.google(usercontent)?\.com$/.test(u.hostname) || u.hostname === 'api.qrserver.com') return;
+  if (r.method !== 'GET' || /script\.google(usercontent)?\.com$/.test(u.hostname) || u.hostname === 'api.qrserver.com' || /onesignal\.com$/.test(u.hostname)) return;
   var page = r.mode === 'navigate' || (u.origin === self.location.origin && /\/(index\.html)?$/.test(u.pathname));
   if (page) {
     e.respondWith(fetch(r).then(function (res) { var cp = res.clone(); caches.open(V).then(function (c) { c.put('index.html', cp); }); return res; })
