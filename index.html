@@ -509,7 +509,7 @@ function hello(){ var d=S.data; $('hello').textContent='Bonjour '+d.user+' 👋'
 function load(force){ if(!S.parts||S.tab==='part') loadParts(); if(S.tab==='dash') loadDash();
   if(!S.dep||force) run('getDepenses',S.pin).then(function(d){ S.dep=d; store('ea_dep',JSON.stringify(d)); if(S.tab==='today') render(); }).catch(function(){});
   var zip=typeof DecompressionStream!=='undefined';
-  return Q.then(function(){ return run('getData',S.pin,!!force,zip); }).then(unpack).then(function(d){ S.data=d; hello(); keep(); render(); loadRap(S.tab==='rap'?(S.rapDay||today()):null); }).catch(err); }
+  return Q.then(function(){ return run('getData',S.pin,!!force,zip); }).then(unpack).then(function(d){ S.data=d; hello(); keep(); render(); loadRap(S.tab==='rap'?(S.rapDay||today()):null); if(d.ecriture) loadRap(lastWorkday()); }).catch(err); }
 /* Données reçues compressées (gzip) : ≈ 8 fois moins à télécharger. On y applique les fiches modifiées depuis. */
 function unpack(d){
   if(!d||!d.z) return d;
@@ -726,7 +726,7 @@ function semaine(){ var t=today(); return addDays(t,-((new Date(t+'T12:00:00Z').
 function loadRap(day){
   if(!S.data||(!S.data.ecriture&&S.data.role!=='Direction')) return;
   var d=day||today();
-  run('getRapports',S.pin,d).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; if(S.tab==='rap'||(S.tab==='today'&&r.day===today())) render(); }).catch(function(){});
+  run('getRapports',S.pin,d).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; if(S.tab==='rap'||S.tab==='today') render(); }).catch(function(){});
 }
 function rapStats(s){
   var a=[]; if(s.msg) a.push(s.msg+' message'+(s.msg>1?'s':'')); if(s.appels) a.push(s.appels+' appel'+(s.appels>1?'s':'')); if(s.rdv) a.push(s.rdv+' RDV');
@@ -734,35 +734,45 @@ function rapStats(s){
   if(s.lycees) a.push(s.lycees+' action'+(s.lycees>1?'s':'')+' lycées');
   return a.length?'<div class="rpills">'+a.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>':'<div class="hint" style="margin-top:8px">Aucune action notée dans l\'appli.</div>';
 }
-function myRap(){ var r=S.rap&&S.rap[today()]; if(!r) return null; return r.list.filter(function(a){return a.nom===S.data.user;})[0]||null; }
+function myRap(day){ var r=S.rap&&S.rap[day||today()]; if(!r) return null; return r.list.filter(function(a){return a.nom===S.data.user;})[0]||null; }
+function lastWorkday(){ var d=addDays(today(),-1); if(new Date(d+'T12:00:00Z').getUTCDay()===0) d=addDays(d,-1); return d; }
+function rapForm(day,me){
+  var s=me.stats, x=me.rapport||{}, auj=day===today(), seeAll=S.rap[day].tout;
+  var link=seeAll?'<button class="rlink" data-act="raptab" style="margin-top:10px">Voir les rapports de l\'équipe ›</button>':'';
+  return '<div class="box"><h3 style="font-size:16px">📝 '+(auj?'Mon rapport du jour':'Mon rapport du '+esc(fds(day)))+'</h3><div class="hint" style="margin:2px 0 0">Ce que l\'appli a déjà noté pour toi :</div>'+
+    '<div class="rst"><div><b>'+s.msg+'</b><span>messages</span></div><div><b>'+s.appels+'</b><span>appels</span></div><div><b>'+s.rdv+'</b><span>RDV</span></div><div><b>'+s.gagnes+'</b><span>inscrit'+(s.gagnes>1?'s':'')+'</span></div></div>'+
+    '<label class="lbl">Ce que j\'ai fait d\'autre '+(auj?'aujourd\'hui':'ce jour-là')+'</label><textarea class="in" id="r-autres" placeholder="Ex. : accueil de 3 parents, scan des dossiers, publication Facebook…">'+esc(x.autres||'')+'</textarea>'+
+    '<label class="lbl">Difficultés ou besoins (facultatif)</label><textarea class="in" id="r-diff" style="min-height:52px">'+esc(x.diff||'')+'</textarea>'+
+    '<label class="lbl">Prévu '+(auj?'demain':'ensuite')+' (facultatif)</label><textarea class="in" id="r-demain" style="min-height:52px">'+esc(x.demain||'')+'</textarea>'+
+    '<div class="cact"><button class="b pri" data-act="rapsend" data-d="'+day+'">'+(me.rapport&&!me.rapport.statut?'Mettre à jour mon rapport':'Envoyer mon rapport')+'</button>'+(auj?'':'<button class="b ghost" data-act="raplate0">Plus tard</button>')+'</div>'+
+    (S.rapNo?'<div class="hint" style="margin:12px 0 6px">Pas de rapport '+(auj?'aujourd\'hui':'ce jour-là')+' ? Choisis :</div><div class="cact" style="flex-wrap:wrap">'+['Absent(e)','En congé','Rien de particulier'].map(function(x){return '<button class="b soft" data-act="rapstat" data-d="'+day+'" data-s="'+x+'">'+x+'</button>';}).join('')+'</div>'
+      :'<button class="rlink" data-act="rapno" style="margin-top:8px">Pas de rapport '+(auj?'aujourd\'hui':'ce jour-là')+' ?</button>')+link+'</div>';
+}
 function rapBox(){
   if(!canWrite()) return '';
-  var me=myRap(); if(!me) return '';
+  var h='', lw=lastWorkday(), late=myRap(lw);
+  // Rapport de la veille oublié : on peut l'envoyer le lendemain
+  if(late && !late.rapport && !S.rapLateSkip && lw>='2026-12-14'){ // rapports en place depuis le 14 déc. 2026
+    h+= S.rapFor===lw ? rapForm(lw,late) : '<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--or-50)"><span>📝 Ton rapport du <b>'+esc(fds(lw))+'</b> n\'a pas été envoyé.</span><button class="rlink" data-act="raplate" data-d="'+lw+'" style="margin-left:auto">L\'envoyer</button></div>';
+  }
+  var me=myRap(); if(!me) return h;
   var seeAll=S.rap[today()].tout, link=seeAll?'<button class="rlink" data-act="raptab" style="margin-top:10px">Voir les rapports de l\'équipe ›</button>':'';
-  if(me.rapport && !S.rapEdit) return '<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(me.rapport.heure.replace(':','h'))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
+  if(me.rapport && !S.rapEdit) return h+'<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(me.rapport.heure.replace(':','h'))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
   var now=new Date(), wd=now.getDay(), hr=now.getHours();
-  if(!me.rapport && !S.rapEdit && (wd===0 || hr<(wd===6?10:16))) return '';
-  var s=me.stats, x=me.rapport||{};
-  return '<div class="box"><h3 style="font-size:16px">📝 Mon rapport du jour</h3><div class="hint" style="margin:2px 0 0">Ce que l\'appli a déjà noté pour toi :</div>'+
-    '<div class="rst"><div><b>'+s.msg+'</b><span>messages</span></div><div><b>'+s.appels+'</b><span>appels</span></div><div><b>'+s.rdv+'</b><span>RDV</span></div><div><b>'+s.gagnes+'</b><span>inscrit'+(s.gagnes>1?'s':'')+'</span></div></div>'+
-    '<label class="lbl">Ce que j\'ai fait d\'autre aujourd\'hui</label><textarea class="in" id="r-autres" placeholder="Ex. : accueil de 3 parents, scan des dossiers, publication Facebook…">'+esc(x.autres||'')+'</textarea>'+
-    '<label class="lbl">Difficultés ou besoins (facultatif)</label><textarea class="in" id="r-diff" style="min-height:52px">'+esc(x.diff||'')+'</textarea>'+
-    '<label class="lbl">Prévu demain (facultatif)</label><textarea class="in" id="r-demain" style="min-height:52px">'+esc(x.demain||'')+'</textarea>'+
-    '<div class="cact"><button class="b pri" data-act="rapsend">'+(me.rapport&&!me.rapport.statut?'Mettre à jour mon rapport':'Envoyer mon rapport')+'</button></div>'+
-    (S.rapNo?'<div class="hint" style="margin:12px 0 6px">Pas de rapport aujourd\'hui ? Choisis :</div><div class="cact" style="flex-wrap:wrap">'+['Absent(e)','En congé','Rien de particulier'].map(function(x){return '<button class="b soft" data-act="rapstat" data-s="'+x+'">'+x+'</button>';}).join('')+'</div>'
-      :'<button class="rlink" data-act="rapno" style="margin-top:8px">Pas de rapport aujourd\'hui ?</button>')+link+'</div>';
+  if(!me.rapport && !S.rapEdit && (wd===0 || hr<(wd===6?10:16))) return h;
+  return h+(S.rapFor===lw?'':rapForm(today(),me));
 }
-function rapSend(){
-  var f={autres:val('r-autres'),diff:val('r-diff'),demain:val('r-demain')};
-  if(!f.autres||!f.autres.trim()){ toast('Écris au moins ce que tu as fait aujourd\'hui.'); return; }
-  run('saveRapport',S.pin,f).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; render(); toast('Rapport envoyé ✓'); }).catch(err);
+function rapSend(day){
+  var f={autres:val('r-autres'),diff:val('r-diff'),demain:val('r-demain'),day:day||today()};
+  if(!f.autres||!f.autres.trim()){ toast('Écris au moins ce que tu as fait.'); return; }
+  run('saveRapport',S.pin,f).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; S.rapFor=null; render(); toast('Rapport envoyé ✓'); }).catch(err);
 }
 function renderRap(){
   setChips([]);
   var d=S.rapDay||today(), r=S.rap&&S.rap[d], t=today(), y=addDays(t,-1);
   var jl=new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   var h='<div class="box" style="padding:12px"><div class="seg"><button class="'+(d===t?'on':'')+'" data-act="rapday" data-d="'+t+'">Aujourd\'hui</button><button class="'+(d===y?'on':'')+'" data-act="rapday" data-d="'+y+'">Hier</button></div>'+
-    '<label class="lbl" style="margin-top:10px">Ou choisir une date</label><input class="in" type="date" id="r-date" value="'+d+'" max="'+t+'"></div>'+
+    '<label class="lbl" style="margin-top:10px">Ou choisir une date</label><input class="in" type="date" id="rp-date" value="'+d+'" max="'+t+'"></div>'+
     '<div class="grp"><span class="ttl">'+IC('cal')+jl.charAt(0).toUpperCase()+jl.slice(1)+'</span></div>';
   if(!r) return void($('main').innerHTML=h+'<div class="empty"><div class="e">⏳</div>Chargement…</div>');
   var COL={Sandrine:'#0C7C90',Armand:'#EE8434',Mohamed:'#6C5CC4'};
@@ -770,8 +780,9 @@ function renderRap(){
     var x=a.rapport;
     return '<div class="box"><div class="rag"><div class="av" style="width:38px;height:38px;border-radius:50%;background:'+(COL[a.nom]||'#0C7C90')+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">'+esc(a.nom.charAt(0))+'</div>'+
       '<div><b>'+esc(a.nom)+'</b><div class="hint" style="margin:0">'+esc(a.role||'')+'</div></div>'+
-      (x&&x.statut?'<span class="rpill" style="background:#EEF3F4;color:var(--mut)">'+esc(x.statut)+'</span>':x?'<span class="rpill ok">Envoyé à '+esc(x.heure.replace(':','h'))+'</span>':'<span class="rpill wait">'+(d===t?'Pas encore envoyé':'Pas de rapport')+'</span>')+'</div>'+
+      (x&&x.statut?'<span class="rpill" style="background:#EEF3F4;color:var(--mut)">'+esc(x.statut)+(x.par?' · noté par '+esc(x.par):'')+'</span>':x?'<span class="rpill ok">Envoyé à '+esc(x.heure.replace(':','h'))+'</span>':'<span class="rpill wait">'+(d===t?'Pas encore envoyé':'Pas de rapport')+'</span>')+'</div>'+
       rapStats(a.stats)+
+      (!x&&r.tout&&d>=addDays(t,-7)?(S.rapAbs===a.nom?'<div class="cact" style="margin-top:10px;flex-wrap:wrap">'+['Absent(e)','En congé'].map(function(st){return '<button class="b soft sm" data-act="rapmark" data-a="'+esc(a.nom)+'" data-d="'+d+'" data-s="'+st+'">'+st+'</button>';}).join('')+'</div>':'<button class="rlink" data-act="rapabs" data-a="'+esc(a.nom)+'" style="margin-top:6px">Noter une absence</button>'):'')+
       (x&&!x.statut?'<div class="rtxt"><i>AUTRES TÂCHES</i>'+esc(x.autres)+(x.diff?'<i>DIFFICULTÉS</i>'+esc(x.diff):'')+(x.demain?'<i>PRÉVU DEMAIN</i>'+esc(x.demain):'')+'</div>':'')+'</div>';
   }).join('');
   $('main').innerHTML=h;
@@ -870,8 +881,7 @@ function drawFtab(){
     if(p.hasRdv && p.rdv && w){
       var pass=p.rdv<today();
       h+='<div class="box" style="background:var(--vio-50)"><h3 class="st" style="color:var(--vio);margin-bottom:10px">'+IC('cal').replace('class="si"','class="si" style="color:var(--vio)"')+rdvLab(p)+' '+esc(quand(p.rdv))+esc(hh(p.heure))+'</h3>'+
-        modeSeg(p.mode||'Présentiel','rmode',1)+
-        '<div class="cact" style="margin-top:10px"><button class="b pri sm" data-act="rdvm" data-t="fait">✅ Réalisé</button>'+(p.rdv<=today()?'<button class="b orange sm" data-act="rdvm" data-t="absent">🚫 Absent</button>':'')+'</div>'+
+        '<div class="cact" style="margin-top:2px"><button class="b pri sm" data-act="rdvm" data-t="fait">✅ Réalisé</button>'+(p.rdv<=today()?'<button class="b orange sm" data-act="rdvm" data-t="absent">🚫 Absent</button>':'')+'</div>'+
         '<div class="cact" style="margin-top:8px"><button class="b soft sm" data-act="rdvm" data-t="reporte">🔁 Reporter</button><button class="b ghost sm" data-act="rdvm" data-t="annule">✕ Annuler</button></div></div>';
     }
     h+='<div class="box">';
@@ -880,7 +890,8 @@ function drawFtab(){
         infSum=[p.kind!=='Autres'?respNom(p.resp):'',p.part?partName(p.part):''].filter(Boolean).join(' · ');
     h+='<label class="lbl" style="margin-top:0">Étape</label><select class="sel" id="f-etape"'+dis+'>'+opts(L.etapes,et)+'</select>'+
       '<div class="hint hide" id="et-hint">Les messages de la nouvelle étape partiront automatiquement.</div>'+
-      (p.hasRdv?'<label class="lbl">'+(p.kind==='Études'?'Entretien':'Rendez-vous ou test')+' : date et heure</label><div class="two"><input class="in" type="date" id="f-rdv" value="'+esc(p.rdv)+'"'+dis+'>'+(p.hasHeure?'<input class="in" type="time" id="f-heure" value="'+esc(p.heure)+'"'+dis+'>':'<span></span>')+'</div><div class="dl" id="dl-f">'+dayLoad(p.rdv,p.heure,key(p))+'</div>':'')+
+      (p.hasRdv?'<label class="lbl">'+(p.kind==='Études'?'Entretien':'Rendez-vous ou test')+' : date et heure</label><div class="two"><input class="in" type="date" id="f-rdv" value="'+esc(p.rdv)+'"'+dis+'>'+(p.hasHeure?'<input class="in" type="time" id="f-heure" value="'+esc(p.heure)+'"'+dis+'>':'<span></span>')+'</div>'+
+        (w?'<div style="margin-top:8px">'+modeSeg(S.fMode=(p.mode||'Présentiel'),'fmode',1)+'</div>':'')+'<div class="dl" id="dl-f">'+dayLoad(p.rdv,p.heure,key(p),p.mode||'Présentiel')+'</div>':'')+
       '<div id="w-mt"'+(showMt?'':' class="hide"')+'><label class="lbl">Montant encaissé (FCFA)</label><input class="in" type="number" inputmode="numeric" id="f-montant" value="'+esc(p.montant)+'"'+dis+'></div>'+
       '<div id="w-raison"'+(et==='Perdu'?'':' class="hide"')+'><label class="lbl">Raison de la perte</label><select class="sel" id="f-raison"'+dis+'>'+opts(S.data.lists.raisons,p.raison)+'</select></div>'+
       '<label class="lbl">Notes</label><textarea class="in" id="f-notes" style="min-height:70px"'+dis+'>'+esc(p.notes)+'</textarea>'+
@@ -943,6 +954,10 @@ function save(){
   var np=val('f-part');
   var after=function(res){ replace(res.row); closeSheet(); render(); toast('Fiche enregistrée ✓'); };
   run('saveRow',S.pin,p.kind,p.row,p.nom,f).then(function(res){
+    if(p.hasRdv && f.rdv && S.fMode && S.fMode!==(res.row.mode||'Présentiel')){ var md=S.fMode;
+      return run('setRdvMode',S.pin,p.kind,p.row,p.nom,md).then(function(r2){ var row2=(r2&&r2.row)||res.row; row2.mode=md;
+        if(np!==undefined && np!==(p.part||'')) return run('setPartner',S.pin,p.kind,p.row,p.nom,np).then(function(){ row2.part=np; after({row:row2}); });
+        after({row:row2}); }); }
     if(np!==undefined && np!==(p.part||'')) return run('setPartner',S.pin,p.kind,p.row,p.nom,np).then(function(){ res.row.part=np; after(res); });
     after(res); })
     .catch(function(e){ var b=$('saveBtn'); if(b) b.disabled=false; err(e); });
@@ -1229,7 +1244,7 @@ function dayLoad(d,hr,excl,mode){
   if(hr&&M[me][hr]>=RDVMAX) out+='<div class="warn">⚠️ Déjà '+M[me][hr]+' '+nm[1]+' '+(me==='En ligne'?'en ligne':'en présentiel')+' à '+hr.replace(':','h')+'. Choisis une autre heure si possible.</div>';
   return out;
 }
-function dlUpd(w){ var el=$('dl-'+w); if(!el) return; el.innerHTML=w==='f'?dayLoad(val('f-rdv'),val('f-heure'),S.cur):w==='t'?dayLoad(val('r-tdate'),val('r-theure'),S.cur,S.rMode):dayLoad(val('r-date'),val('r-heure'),S.cur,S.rMode); }
+function dlUpd(w){ var el=$('dl-'+w); if(!el) return; el.innerHTML=w==='f'?dayLoad(val('f-rdv'),val('f-heure'),S.cur,S.fMode):w==='t'?dayLoad(val('r-tdate'),val('r-theure'),S.cur,S.rMode):dayLoad(val('r-date'),val('r-heure'),S.cur,S.rMode); }
 /* Présentiel / En ligne */
 var SUITE={'Études':['Proposition envoyée','Dossier ouvert','En veille','Perdu'],'Autres':['En cours','Terminé','En veille','Perdu']};
 /* Suite possible après un rendez-vous : [étape, libellé, date du test (0 non, 1 facultative, 2 obligatoire)] */
@@ -1559,9 +1574,13 @@ document.addEventListener('click',function(e){
     case 'agf': S.af=el.getAttribute('data-v'); S.agAll=false; render(); break;
     case 'agm': var v0=el.getAttribute('data-v'); S.am=S.am===v0?'':v0; S.agAll=false; render(); break;
     case 'agall': S.agAll=true; render(); break;
-    case 'rapsend': rapSend(); break;
+    case 'rapsend': rapSend(el.getAttribute('data-d')); break;
+    case 'raplate': S.rapFor=el.getAttribute('data-d'); S.rapNo=false; render(); break;
+    case 'raplate0': S.rapFor=null; S.rapLateSkip=true; render(); break;
+    case 'rapabs': S.rapAbs=el.getAttribute('data-a'); render(); break;
+    case 'rapmark': run('saveRapport',S.pin,{agent:el.getAttribute('data-a'),day:el.getAttribute('data-d'),statut:el.getAttribute('data-s')}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapAbs=null; render(); toast('C\'est noté ✓'); }).catch(err); break;
     case 'rapno': S.rapNo=true; render(); break;
-    case 'rapstat': run('saveRapport',S.pin,{statut:el.getAttribute('data-s')}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; render(); toast('C\'est noté ✓'); }).catch(err); break;
+    case 'rapstat': run('saveRapport',S.pin,{statut:el.getAttribute('data-s'),day:el.getAttribute('data-d')||today()}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; S.rapFor=null; render(); toast('C\'est noté ✓'); }).catch(err); break;
     case 'rapedit': S.rapEdit=true; render(); break;
     case 'raptab': tab('rap'); break;
     case 'rapday': S.rapDay=el.getAttribute('data-d'); loadRap(S.rapDay); render(); break;
@@ -1612,6 +1631,7 @@ document.addEventListener('click',function(e){
     case 'copyT': try{ navigator.clipboard.writeText(S.data.ntfy).then(function(){toast('Nom copié ✓')},function(){toast(esc(S.data.ntfy))}); }catch(x){ toast(esc(S.data.ntfy)); } break;
     case 'rdvm': rdvModal(el.getAttribute('data-t')); break;
     case 'rfm': S.rMode=el.getAttribute('data-m'); segOn(el); rdvMsg(); dlUpd('r'); dlUpd('t'); break;
+    case 'fmode': S.fMode=el.getAttribute('data-m'); segOn(el); dlUpd('f'); break;
     case 'rft': S.rType=el.getAttribute('data-m'); segOn(el); rdvMsg(); break;
     case 'rfe': S.rEt=el.getAttribute('data-e'); [].forEach.call(el.parentNode.children,function(b){ b.className='opt'+(b===el?' on':''); });
       (function(){ var nd=S.rNeed[S.rEt]||0, b=$('r-tst'); if(!b) return; b.style.display=nd?'block':'none'; $('r-tlbl').textContent='Date du test'+(nd===1?' (si déjà fixée)':'');
@@ -1649,7 +1669,7 @@ document.addEventListener('input',function(e){ if(e.target.type==='date') dxSync
   if(e.target.id==='q'){ S.q=e.target.value; S.allLim=100; clearTimeout(S.qT); S.qT=setTimeout(function(){ var q0=$('q'), pos=q0?q0.selectionStart:0; render(); var q=$('q'); if(q){ q.focus(); q.setSelectionRange(pos,pos); } },220); } });
 document.addEventListener('blur',function(e){ if(e.target.id==='n-wa'){ var w=numCheck(e.target.value); if(e.target.value && w) toast('⚠️ Numéro : '+esc(w)+'. Vérifie avec la personne.'); } },true);
 document.addEventListener('change',function(e){ if(e.target.id==='fet'){ S.etape=e.target.value; render(); }
-  if(e.target.id==='r-date' && e.target.value){ S.rapDay=e.target.value; loadRap(S.rapDay); render(); }
+  if(e.target.id==='rp-date' && e.target.value){ S.rapDay=e.target.value; loadRap(S.rapDay); render(); }
   if((e.target.id==='gb-part'||e.target.id==='gb-src')&&S.gb){ S.gb[e.target.id==='gb-part'?'part':'src']=e.target.value; gbModal(); }
   if(e.target.id==='dep-canal'&&$('w-dpart')) $('w-dpart').className=(e.target.value==='Visite d\'un lycée'||S.depCat==='Stand / JPO')?'':'hide';
   if(e.target.id==='f-etape'){ var v=e.target.value, p0=find(S.cur); $('w-mt').className=(WONX.indexOf(v)>=0||Number(p0&&p0.montant)>0)?'':'hide'; $('w-raison').className=v==='Perdu'?'':'hide';
