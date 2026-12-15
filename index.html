@@ -390,7 +390,7 @@ details.sf[open] summary:after{transform:rotate(270deg)}
 <div class="modal" id="modal"></div>
 <div id="print" class="hide"></div>
 <button class="aifab plus hide" id="hadd" data-act="tab" data-t="new" title="Ajouter un prospect"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-<button class="aitab hide" id="aifab" data-act="aiopen" title="Ton assistant">✨</button>
+<button class="aitab hide" id="aifab" data-act="aiopen" title="Nafa, ton assistant">✨</button>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -854,7 +854,7 @@ function aiDraw(){
 function openAi(){
   S.ai=S.ai||{msgs:[],mode:'libre'};
   var sh=$('sheet');
-  sh.innerHTML='<div class="shead"><div class="grab"></div><div class="aitt"><span class="aisp">✨</span>Ton assistant<button class="rlink" id="ainew" data-act="ainew" style="margin-left:auto;font-size:13.5px">Nouveau</button></div></div>'+
+  sh.innerHTML='<div class="shead"><div class="grab"></div><div class="aitt"><span class="aisp">✨</span><span>Nafa<small style="display:block;font-weight:500;font-size:12px;color:var(--mut)">ton assistant</small></span><button class="rlink" id="ainew" data-act="ainew" style="margin-left:auto;font-size:13.5px">Nouveau</button></div></div>'+
     '<div class="sbody" id="aibody" style="flex:1"></div>'+(S.data.aiOn?'<div class="aiin" style="flex-direction:column;align-items:stretch"><div id="aimode"></div><div style="display:flex;gap:8px;align-items:flex-end"><textarea id="ai-in" rows="1"></textarea><button data-act="aisend" title="Envoyer">➤</button></div></div>':'');
   aiDraw();
   if(sh.className!=='sheet open'){ try{ history.pushState({ea:'sheet'},''); }catch(e){} }
@@ -1822,7 +1822,7 @@ document.addEventListener('click',function(e){
     case 'airsend': var rm=S.ai.msgs[+el.getAttribute('data-i')]; run('saveRapport',S.pin,{autres:rm.rapport.autres,diff:rm.rapport.diff,demain:rm.rapport.demain,day:today()}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; rm.sent=true; aiDraw(); toast('Rapport envoyé ✓'); }).catch(err); break;
     case 'airedit': store('ea_raphide',null); S.rapDraft=S.ai.msgs[+el.getAttribute('data-i')].rapport; S.rapEdit=true; closeSheet(); tab('today'); setTimeout(function(){ var f=$('r-autres'); if(f) f.scrollIntoView({block:'center'}); },300); break;
     case 'aikey': var ak=(val('ai-key')||'').trim(); if(ak.length<20){ toast('Colle la clé complète.'); break; }
-      run('setAiKey',S.pin,ak).then(function(){ S.data.aiOn=true; openAi(); toast('Assistant branché ✓'); }).catch(err); break;
+      run('setAiKey',S.pin,ak).then(function(){ S.data.aiOn=true; openAi(); toast('Nafa est prêt ✓'); }).catch(err); break;
     case 'pushon': pushOn(); break;
     case 'pushno': store('ea_pushno','1'); render(); break;
     case 'pushhow': S.pushOpen=1; tab('dash'); break;
