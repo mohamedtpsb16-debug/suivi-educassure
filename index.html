@@ -580,7 +580,7 @@ function tab(t,fromBack){
   render(); if(t==='dash') loadDash(); if(t==='rap') loadRap(S.rapDay||today()); if(t==='part'||t==='dash') loadParts(); window.scrollTo(0,0);
 }
 function render(){
-  var m=$('main'); var fb=$('aifab'); var ha=$('hadd'); if(ha) ha.className='aifab plus'+(S.data&&S.data.role==='Direction'&&(S.tab==='today'||S.tab==='all')?'':' hide'); var fbOn=S.data&&S.data.user==='Mohamed'&&S.data.aiOn!==undefined&&S.tab!=='new'; if(fb) fb.className='aifab'+(fbOn?'':' hide'); document.body.classList.toggle('hasfab',!!(fbOn||(ha&&ha.className.indexOf('hide')<0)));
+  var m=$('main'); var fb=$('aifab'); var ha=$('hadd'); if(ha) ha.className='aifab plus'+(S.data&&S.data.role==='Direction'&&S.tab==='today'?'':' hide'); var fbOn=S.data&&S.data.user==='Mohamed'&&S.data.aiOn!==undefined&&S.tab!=='new'; if(fb) fb.className='aifab'+(fbOn?'':' hide'); document.body.classList.toggle('hasfab',!!(fbOn||(ha&&ha.className.indexOf('hide')<0)));
   if(!S.data){ setChips([]); m.innerHTML='<div class="empty"><div class="e">⏳</div>Chargement…</div>'; return; }
   var list=all(), todo=list.filter(function(p){return groupOf(p)});
   var nb=$('navn'); nb.textContent=todo.length; nb.className=todo.length?'':'hide';
