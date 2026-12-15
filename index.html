@@ -384,6 +384,7 @@ details.sf[open] summary:after{transform:rotate(270deg)}
 <div class="sheet" id="sheet"></div>
 <div class="modal" id="modal"></div>
 <div id="print" class="hide"></div>
+<button class="aifab hide" id="hadd" data-act="tab" data-t="new" title="Ajouter un prospect" style="background:var(--teal);font-size:28px;font-weight:300">+</button>
 <button class="aifab hide" id="aifab" data-act="aiopen" title="Ton assistant">✨</button>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 
@@ -524,11 +525,10 @@ function start(){ $('login').className='hide'; $('app').className='';
 function hello(){ var d=S.data; $('hello').textContent='Bonjour '+d.user+' 👋';
   var j=new Date(d.today+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   $('sub').textContent=(d.role?d.role+' · ':'')+j+(d.ecriture?'':' · consultation');
-  // La direction a l'onglet « Rapports » à la place de « Ajouter »
-  // La direction : « Rapports » remplace « Aujourd'hui » (5 onglets comme les autres)
-  var dir=d.role==='Direction'; if(dir&&S.tab==='today') S.tab='rap';
-  if(dir){ var tr=$('t-rap'); tr.parentNode.insertBefore(tr,$('t-all')); }
-  $('t-rap').className=dir?(S.tab==='rap'?'on':''):'hide'; $('t-today').className=dir?'hide':(S.tab==='today'?'on':''); }
+  // La direction : Aujourd'hui, Prospects, Rapports, Partenaires, Résultats ; « Ajouter » devient un petit + en haut
+  var dir=d.role==='Direction';
+  if(dir){ var tr=$('t-rap'); tr.parentNode.insertBefore(tr,$('t-part')); }
+  $('t-rap').className=dir?(S.tab==='rap'?'on':''):'hide'; $('t-new').className=dir?'hide':(S.tab==='new'?'on':''); }
 function load(force){ if(!S.parts||S.tab==='part') loadParts(); if(S.tab==='dash') loadDash();
   if(!S.dep||force) run('getDepenses',S.pin).then(function(d){ S.dep=d; store('ea_dep',JSON.stringify(d)); if(S.tab==='today') render(); }).catch(function(){});
   var zip=typeof DecompressionStream!=='undefined';
@@ -574,13 +574,12 @@ function setChips(base){
     var on=S.kind===k; return '<button class="chip'+(on?' on':'')+'" data-act="kind" data-k="'+k+'" title="'+k+'">'+(ICON[k]?ICON[k]+(on?' '+k:''):k)+'<i>'+n+'</i></button>'; }).join('');
 }
 function tab(t,fromBack){
-  if(t==='today'&&S.data&&S.data.role==='Direction') t='rap';
   if(!fromBack && t!==S.tab){ try{ history.pushState({ea:'tab',t:t},''); }catch(e){} }
   S.tab=t; ['today','all','new','part','dash','rap'].forEach(function(x){ var b=$('t-'+x); if(b&&b.className!=='hide') b.className=(x===t?'on':''); });
   render(); if(t==='dash') loadDash(); if(t==='rap') loadRap(S.rapDay||today()); if(t==='part'||t==='dash') loadParts(); window.scrollTo(0,0);
 }
 function render(){
-  var m=$('main'); var fb=$('aifab'); if(fb) fb.className='aifab'+(S.data&&S.data.user==='Mohamed'&&S.data.aiOn!==undefined&&S.tab!=='new'?'':' hide');
+  var m=$('main'); var fb=$('aifab'); var ha=$('hadd'); if(ha) ha.className='aifab'+(S.data&&S.data.role==='Direction'&&(S.tab==='today'||S.tab==='all')?'':' hide'); if(fb) fb.className='aifab'+(S.data&&S.data.user==='Mohamed'&&S.data.aiOn!==undefined&&S.tab!=='new'?'':' hide');
   if(!S.data){ setChips([]); m.innerHTML='<div class="empty"><div class="e">⏳</div>Chargement…</div>'; return; }
   var list=all(), todo=list.filter(function(p){return groupOf(p)});
   var nb=$('navn'); nb.textContent=todo.length; nb.className=todo.length?'':'hide';
