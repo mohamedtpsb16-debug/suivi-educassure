@@ -845,7 +845,7 @@ function aiDraw(){
       '<input class="in" id="ai-key" type="password" autocomplete="off" placeholder="AIza…"><div class="cact"><button class="b pri" data-act="aikey">Enregistrer</button></div></div>';
     b.innerHTML=h; return;
   }
-  if(!A.msgs.length) h+='<div class="hint" style="margin:2px 2px 12px">Dis-moi en quelques mots, je m\'occupe du reste.</div>'+AIQ.map(function(q){return '<button class="aiq" data-act="aiq" data-m="'+q[0]+'"><span>'+q[1]+'</span><div>'+q[2]+'<small>'+q[3]+'</small></div></button>';}).join('');
+  if(!A.msgs.length) h+='<div class="hint" style="margin:2px 2px 12px">Dis-moi en quelques mots, je m\'occupe du reste.</div>'+AIQ.map(function(q){return '<button class="aiq" data-act="aiq" data-m="'+q[0]+'"><span>'+q[1]+'</span><div>'+q[2]+'<small>'+q[3]+'</small></div></button>';}).join('')+'<div class="hint" style="margin:10px 2px 0">Tu peux aussi me poser n\'importe quelle question, même d\'actualité.</div><button class="rlink" data-act="aikeychg" style="font-size:12.5px;color:var(--mut);margin-top:4px">Changer la clé</button>';
   h+=A.msgs.map(aiBub).join('');
   b.innerHTML=h; b.scrollTop=b.scrollHeight; var nw=$('ainew'); if(nw) nw.style.visibility=A.msgs.length?'visible':'hidden';
   var ta=$('ai-in'); if(ta){ ta.placeholder=AIPH[A.mode]||AIPH.libre; }
@@ -1815,6 +1815,7 @@ document.addEventListener('click',function(e){
     case 'aiopen': openAi(); break;
     case 'aiq': aiSend(el.getAttribute('data-m'), ''); if(el.getAttribute('data-m')==='jour'||el.getAttribute('data-m')==='equipe'){} break;
     case 'aisend': var tx=val('ai-in'); $('ai-in').value=''; aiSend(S.ai.mode, tx||''); break;
+    case 'aikeychg': S.data.aiOn=false; openAi(); S.data.aiOn=true; break;
     case 'aimode0': S.ai.mode='libre'; aiDraw(); break;
     case 'ainew': S.ai={msgs:[],mode:'libre'}; openAi(); break;
     case 'airetry': S.ai.msgs.splice(-2,2); aiSend(S.ai.last[0],S.ai.last[1]); break;
