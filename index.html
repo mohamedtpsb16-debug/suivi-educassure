@@ -1217,11 +1217,7 @@ function renderDash(list){
     h+='<details class="fold"><summary><span class="st">'+IC('chart')+'Détails par offre</span></summary><div class="in2">'+block('🎓 Études à l\'étranger',10,17)+block('🗣️ Formations',21,27)+block('📄 Autres demandes',31,34)+block('🏫 Lycées',38,42)+
       '<div class="cact"><button class="b soft" data-act="bilan" data-m="'+pm+'">📄 Bilan de '+mn(pm)+'</button></div></div></details>';
   }
-  var Tp=S.data.ntfy;
-  h+='<details class="fold"'+(S.pushOpen?' open':'')+'><summary><span class="st">'+IC('gear')+'Notifications et compte</span></summary><div class="in2">'+pushBox()+'<details style="margin-top:16px"><summary class="hint" style="cursor:pointer">Ancienne méthode : appli ntfy</summary><div style="margin-top:10px"><div class="hint" style="margin:0 0 10px;color:var(--ink);font-size:13.5px">Installe l\'appli gratuite <b>ntfy</b>, touche <b>+</b> et colle ce nom :</div>'+
-    '<div class="msg" style="text-align:center;font-weight:600;user-select:all">'+esc(Tp)+'</div>'+
-    '<div class="cact"><button class="b soft" data-act="copyT">Copier</button><button class="b soft" data-act="testN">Tester</button></div>'+
-    (S.data.ntfyMe?'<div class="hint" style="margin:14px 0 8px;color:var(--ink);font-size:13.5px">Pour <b>ton</b> rappel de rapport du jour, ajoute aussi ce nom dans ntfy (il n\'est envoyé qu\'à toi) :</div><div class="msg" style="text-align:center;font-weight:600;user-select:all">'+esc(S.data.ntfyMe)+'</div><div class="cact"><button class="b soft" data-act="copyMe">Copier</button></div>':'')+'</div></details>'+
+  h+='<details class="fold"'+(S.pushOpen?' open':'')+'><summary><span class="st">'+IC('gear')+'Notifications et compte</span></summary><div class="in2">'+pushBox()+
     (S.data.user==='Mohamed'?codesBox():'')+
     '<button class="more" style="margin-top:14px" data-act="logout">Se déconnecter</button></div></details>';
   $('main').innerHTML=h;
@@ -1673,8 +1669,6 @@ document.addEventListener('click',function(e){
     case 'add': addP(); break;
     case 'dupadd': closeSheet(); S.addForce=true; addP(); break;
     case 'per': S.period=el.getAttribute('data-p'); render(); break;
-    case 'copyMe': try{ navigator.clipboard.writeText(S.data.ntfyMe).then(function(){toast('Nom copié ✓')},function(){toast(esc(S.data.ntfyMe))}); }catch(x){ toast(esc(S.data.ntfyMe)); } break;
-    case 'copyT': try{ navigator.clipboard.writeText(S.data.ntfy).then(function(){toast('Nom copié ✓')},function(){toast(esc(S.data.ntfy))}); }catch(x){ toast(esc(S.data.ntfy)); } break;
     case 'rdvm': rdvModal(el.getAttribute('data-t')); break;
     case 'rfm': S.rMode=el.getAttribute('data-m'); segOn(el); rdvMsg(); dlUpd('r'); dlUpd('t'); break;
     case 'fmode': S.fMode=el.getAttribute('data-m'); segOn(el); dlUpd('f'); break;
@@ -1711,8 +1705,7 @@ document.addEventListener('click',function(e){
     case 'pushkey': S.pushKey=1; S.pushOpen=1; render(); break;
     case 'pushsave': var k=val('os-key'); if(!k||k.trim().length<20){ toast('Colle la clé complète.'); break; }
       run('setPushKey',S.pin,k.trim()).then(function(){ S.data.pushOn=true; S.pushKey=0; S.pushOpen=1; render(); toast('Clé enregistrée ✓'); }).catch(err); break;
-    case 'testP': run('testNotif',S.pin,'push').then(function(){ toast('Notification envoyée ✓ Elle arrive dans quelques secondes.'); }).catch(err); break;
-    case 'testN': run('testNotif',S.pin).then(function(){ toast('Notification envoyée ✓'); }).catch(err); break;
+    case 'testP': run('testNotif',S.pin).then(function(){ toast('Notification envoyée ✓ Elle arrive dans quelques secondes.'); }).catch(err); break;
   }
 });
 function gbPrev(){ var b=$('gb-prev'), p=gbCands().ok[0]; if(b&&p) b.textContent=perso(val('gb-txt'),p); }
