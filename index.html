@@ -69,6 +69,24 @@ main{padding:16px 14px calc(100px + env(safe-area-inset-bottom));max-width:640px
 .rst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.rst div{background:var(--teal-50);border-radius:12px;padding:9px 4px;text-align:center}.rst b{display:block;font-size:19px;font-family:Poppins,Inter,sans-serif;color:var(--teal-d)}.rst span{font-size:11px;color:var(--mut)}
 .rpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rpills span{background:var(--teal-50);color:var(--teal-d);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
 .rag{display:flex;align-items:center;gap:10px}.rag .av{flex:none}.rpill{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}.rpill.ok{background:var(--green-50);color:var(--green)}.rpill.wait{background:var(--or-50);color:#B4530F}
+.rlist{padding:4px 0;overflow:hidden}.rrow{display:flex;align-items:center;gap:12px;padding:12px 16px;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.rlist .ritem+.ritem{border-top:1px solid var(--line)}.rrow .av{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:15px}
+.rrow .nm{flex:1;min-width:0}.rrow .nm b{font-size:15px}.rrow .nm small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rst2{font-size:12.5px;font-weight:600;white-space:nowrap;padding:4px 10px;border-radius:999px}.rst2.ok{background:var(--green-50);color:var(--green)}.rst2.wait{background:#F3F6F6;color:var(--mut)}.rst2.off{background:var(--vio-50);color:var(--vio)}
+.rchev{color:#B7C4C7;transition:transform .2s;flex:none}.ritem.open .rchev{transform:rotate(90deg)}
+.rbody{padding:0 16px 16px 64px}.rsec{margin-top:12px}.rsec h6{margin:0 0 4px;font-size:11.5px;letter-spacing:.4px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.rsec p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--ink)}.rnums{font-size:12.5px;color:var(--teal-d);font-weight:600}
+.rhead{display:flex;align-items:center;gap:8px;margin:4px 2px 10px}.rhead .seg{flex:1;margin:0}.rcal{position:relative;width:42px;height:38px;border-radius:12px;background:var(--teal-50);color:var(--teal);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.rcal input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.aifab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:18px;border:0;background:linear-gradient(135deg,#6C5CC4,#0C7C90);color:#fff;font-size:22px;box-shadow:0 8px 22px rgba(12,124,144,.32);z-index:30;display:flex;align-items:center;justify-content:center}
+.aifab.hide{display:none}
+.aitt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}.aisp{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#6C5CC4,#0C7C90);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.aiq{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-radius:16px;background:#fff;margin-bottom:8px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left}.aiq span{font-size:20px}.aiq small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:2px}
+.aib{max-width:86%;padding:11px 14px;font-size:14.5px;line-height:1.5;margin-bottom:10px;word-wrap:break-word}.aib.me{margin-left:auto;background:var(--teal);color:#fff;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+.aib.ai{background:#fff;border-radius:18px 18px 18px 4px}.aib.ai p{margin:0 0 6px}.aib.ai h6{margin:10px 0 3px;font-size:11px;letter-spacing:.4px;color:var(--mut);text-transform:uppercase}.aib.ai h6:first-child{margin-top:0}
+.aib.ai .cact{margin-top:10px}.aib.wait{color:var(--mut)}
+.aiin{display:flex;gap:8px;align-items:flex-end;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.aiin textarea{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;font:inherit;font-size:15px;resize:none;max-height:140px;min-height:44px;outline:none}
+.aiin button{width:44px;height:44px;border-radius:14px;border:0;background:var(--teal);color:#fff;flex:none;font-size:18px}.aimode{display:inline-block;background:var(--vio-50);color:var(--vio);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin:0 0 8px 2px}
 .rlink{border:0;background:none;color:var(--teal);font-weight:600;padding:6px 0;font-size:14px}
 .rtxt{font-size:13.5px;line-height:1.5;margin-top:10px;white-space:pre-wrap}.rtxt i{display:block;color:var(--mut);font-style:normal;font-weight:700;font-size:11.5px;letter-spacing:.5px;margin-top:8px}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(12,124,144,.05)}
@@ -366,6 +384,7 @@ details.sf[open] summary:after{transform:rotate(270deg)}
 <div class="sheet" id="sheet"></div>
 <div class="modal" id="modal"></div>
 <div id="print" class="hide"></div>
+<button class="aifab hide" id="aifab" data-act="aiopen" title="Ton assistant">✨</button>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -506,7 +525,10 @@ function hello(){ var d=S.data; $('hello').textContent='Bonjour '+d.user+' 👋'
   var j=new Date(d.today+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   $('sub').textContent=(d.role?d.role+' · ':'')+j+(d.ecriture?'':' · consultation');
   // La direction a l'onglet « Rapports » à la place de « Ajouter »
-  var dir=d.role==='Direction'; $('t-rap').className=dir?(S.tab==='rap'?'on':''):'hide'; }
+  // La direction : « Rapports » remplace « Aujourd'hui » (5 onglets comme les autres)
+  var dir=d.role==='Direction'; if(dir&&S.tab==='today') S.tab='rap';
+  if(dir){ var tr=$('t-rap'); tr.parentNode.insertBefore(tr,$('t-all')); }
+  $('t-rap').className=dir?(S.tab==='rap'?'on':''):'hide'; $('t-today').className=dir?'hide':(S.tab==='today'?'on':''); }
 function load(force){ if(!S.parts||S.tab==='part') loadParts(); if(S.tab==='dash') loadDash();
   if(!S.dep||force) run('getDepenses',S.pin).then(function(d){ S.dep=d; store('ea_dep',JSON.stringify(d)); if(S.tab==='today') render(); }).catch(function(){});
   var zip=typeof DecompressionStream!=='undefined';
@@ -552,12 +574,13 @@ function setChips(base){
     var on=S.kind===k; return '<button class="chip'+(on?' on':'')+'" data-act="kind" data-k="'+k+'" title="'+k+'">'+(ICON[k]?ICON[k]+(on?' '+k:''):k)+'<i>'+n+'</i></button>'; }).join('');
 }
 function tab(t,fromBack){
+  if(t==='today'&&S.data&&S.data.role==='Direction') t='rap';
   if(!fromBack && t!==S.tab){ try{ history.pushState({ea:'tab',t:t},''); }catch(e){} }
   S.tab=t; ['today','all','new','part','dash','rap'].forEach(function(x){ var b=$('t-'+x); if(b&&b.className!=='hide') b.className=(x===t?'on':''); });
   render(); if(t==='dash') loadDash(); if(t==='rap') loadRap(S.rapDay||today()); if(t==='part'||t==='dash') loadParts(); window.scrollTo(0,0);
 }
 function render(){
-  var m=$('main');
+  var m=$('main'); var fb=$('aifab'); if(fb) fb.className='aifab'+(S.data&&S.data.user==='Mohamed'&&S.data.aiOn!==undefined&&S.tab!=='new'?'':' hide');
   if(!S.data){ setChips([]); m.innerHTML='<div class="empty"><div class="e">⏳</div>Chargement…</div>'; return; }
   var list=all(), todo=list.filter(function(p){return groupOf(p)});
   var nb=$('navn'); nb.textContent=todo.length; nb.className=todo.length?'':'hide';
@@ -738,7 +761,7 @@ function rapStats(s){
 function myRap(day){ var r=S.rap&&S.rap[day||today()]; if(!r) return null; return r.list.filter(function(a){return a.nom===S.data.user;})[0]||null; }
 function lastWorkday(){ var d=addDays(today(),-1); if(new Date(d+'T12:00:00Z').getUTCDay()===0) d=addDays(d,-1); return d; }
 function rapForm(day,me){
-  var s=me.stats, x=me.rapport||{}, auj=day===today(), seeAll=S.rap[day].tout;
+  var s=me.stats, x=(day===today()&&S.rapDraft)||me.rapport||{}, auj=day===today(), seeAll=S.rap[day].tout;
   var link=seeAll?'<button class="rlink" data-act="raptab" style="margin-top:10px">Voir les rapports de l\'équipe ›</button>':'';
   return '<div class="box"><h3 style="font-size:16px">📝 '+(auj?'Mon rapport du jour':'Mon rapport du '+esc(fds(day)))+'</h3><div class="hint" style="margin:2px 0 0">Ce que l\'appli a déjà noté pour toi :</div>'+
     '<div class="rst"><div><b>'+s.msg+'</b><span>messages</span></div><div><b>'+s.appels+'</b><span>appels</span></div><div><b>'+s.rdv+'</b><span>RDV</span></div><div><b>'+s.gagnes+'</b><span>inscrit'+(s.gagnes>1?'s':'')+'</span></div></div>'+
@@ -794,6 +817,54 @@ function pushBox(){
     :'<button class="rlink" data-act="pushkey" style="margin-top:8px">Changer la clé OneSignal</button>';
   return h;
 }
+/* ---------- Assistant IA de Mohamed ---------- */
+var AIQ=[['rapport','📝','Rédige mon rapport du jour','Dicte en vrac, il sort propre'],['jour','📋','Qu\'est-ce que je fais aujourd\'hui ?','Les priorités, dans l\'ordre'],
+  ['message','💬','Écris un message pour un prospect','Prix, hésitation, relance…'],['equipe','👥','Résume les rapports de l\'équipe','En quelques lignes']];
+var AIPH={rapport:'Dicte ou écris en vrac ce que tu as fait aujourd\'hui, et ce qui est prévu demain…',message:'Décris la situation : à qui, pourquoi, ce qu\'il faut dire…',libre:'Demande-moi quelque chose…'};
+function aiMd(t){ // petit Markdown : **gras**, listes, paragraphes
+  return String(t||'').split(/\n+/).map(function(l){ l=l.trim(); if(!l) return ''; var e=esc(l).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*•]\s+/,'• ').replace(/^#+\s*/,'');
+    return '<p>'+e+'</p>'; }).join(''); }
+function aiBub(m,i){
+  if(m.who==='me') return '<div class="aib me">'+esc(m.text)+'</div>';
+  if(m.wait) return '<div class="aib ai wait">✨ Je réfléchis…</div>';
+  if(m.err) return '<div class="aib ai" style="color:var(--red)">'+esc(m.err)+'<div class="cact"><button class="b soft sm" data-act="airetry">Réessayer</button></div></div>';
+  if(m.rapport){ var r=m.rapport; return '<div class="aib ai"><p><b>Voici ton rapport :</b></p><h6>Fait aujourd\'hui</h6>'+aiMd(r.autres)+(r.diff?'<h6>Difficultés</h6>'+aiMd(r.diff):'')+(r.demain?'<h6>Prévu ensuite</h6>'+aiMd(r.demain):'')+
+    (m.sent?'<p style="color:var(--green);margin-top:8px"><b>✓ Rapport envoyé</b></p>':'<div class="cact"><button class="b pri sm" data-act="airsend" data-i="'+i+'">Envoyer le rapport</button><button class="b soft sm" data-act="airedit" data-i="'+i+'">Modifier</button></div>')+'</div>'; }
+  return '<div class="aib ai">'+aiMd(m.text)+'<div class="cact"><button class="b soft sm" data-act="aicopy" data-i="'+i+'">Copier</button>'+
+    (m.mode==='message'?'<a class="b soft sm" href="https://wa.me/?text='+encodeURIComponent(m.text)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div></div>';
+}
+function aiDraw(){
+  var A=S.ai, b=$('aibody'); if(!b) return;
+  var h='';
+  if(!S.data.aiOn){
+    h='<div class="box"><b>Brancher ton assistant (une seule fois)</b><div class="hint" style="margin:6px 0 10px;color:var(--ink);line-height:1.5">1. Ouvre <b>aistudio.google.com</b> avec le compte Google de l\'entreprise.<br>2. Touche <b>Get API key</b> › <b>Create API key</b>.<br>3. Copie la clé et colle-la ici.</div>'+
+      '<input class="in" id="ai-key" type="password" autocomplete="off" placeholder="AIza…"><div class="cact"><button class="b pri" data-act="aikey">Enregistrer</button></div></div>';
+    b.innerHTML=h; return;
+  }
+  if(!A.msgs.length) h+='<div class="hint" style="margin:2px 2px 12px">Dis-moi en quelques mots, je m\'occupe du reste.</div>'+AIQ.map(function(q){return '<button class="aiq" data-act="aiq" data-m="'+q[0]+'"><span>'+q[1]+'</span><div>'+q[2]+'<small>'+q[3]+'</small></div></button>';}).join('');
+  h+=A.msgs.map(aiBub).join('');
+  b.innerHTML=h; b.scrollTop=b.scrollHeight; var nw=$('ainew'); if(nw) nw.style.visibility=A.msgs.length?'visible':'hidden';
+  var ta=$('ai-in'); if(ta){ ta.placeholder=AIPH[A.mode]||AIPH.libre; }
+  var md=$('aimode'); if(md) md.innerHTML=A.mode&&A.mode!=='libre'?'<span class="aimode">'+esc((AIQ.filter(function(q){return q[0]===A.mode;})[0]||[])[2]||'')+' · <a data-act="aimode0" style="cursor:pointer">✕</a></span>':'';
+}
+function openAi(){
+  S.ai=S.ai||{msgs:[],mode:'libre'};
+  var sh=$('sheet');
+  sh.innerHTML='<div class="shead"><div class="grab"></div><div class="aitt"><span class="aisp">✨</span>Ton assistant<button class="rlink" id="ainew" data-act="ainew" style="margin-left:auto;font-size:13.5px">Nouveau</button></div></div>'+
+    '<div class="sbody" id="aibody" style="flex:1"></div>'+(S.data.aiOn?'<div class="aiin" style="flex-direction:column;align-items:stretch"><div id="aimode"></div><div style="display:flex;gap:8px;align-items:flex-end"><textarea id="ai-in" rows="1"></textarea><button data-act="aisend" title="Envoyer">➤</button></div></div>':'');
+  aiDraw();
+  if(sh.className!=='sheet open'){ try{ history.pushState({ea:'sheet'},''); }catch(e){} }
+  $('ov').className='ov open'; sh.className='sheet open'; sh.style.height='92vh';
+}
+function aiSend(mode,text){
+  var A=S.ai; mode=mode||A.mode||'libre'; text=(text||'').trim();
+  if(!text && (mode==='libre'||mode==='message'||mode==='rapport')){ A.mode=mode; aiDraw(); var t=$('ai-in'); if(t) t.focus(); return; }
+  var label=text||(AIQ.filter(function(q){return q[0]===mode;})[0]||[])[2];
+  var hist=A.msgs.filter(function(m){return m.who==='ai'&&m.q&&(m.text||m.rapport);}).slice(-4).map(function(m){return {q:m.q,r:m.text||JSON.stringify(m.rapport)};});
+  A.msgs.push({who:'me',text:label}); var w={who:'ai',wait:true,mode:mode,q:label}; A.msgs.push(w); A.last=[mode,text]; A.mode='libre'; aiDraw();
+  run('aiAsk',S.pin,mode,text,hist).then(function(r){ w.wait=false; if(r.rapport) w.rapport=r.rapport; else w.text=r.text; aiDraw(); })
+    .catch(function(e){ w.wait=false; w.err=String(e&&e.message||e).replace(/^Error:\s*/,''); aiDraw(); });
+}
 function rapBox(){
   if(!canWrite()) return '';
   var h='', lw=lastWorkday(), late=myRap(lw);
@@ -803,7 +874,7 @@ function rapBox(){
   }
   var me=myRap(); if(!me) return h;
   var seeAll=S.rap[today()].tout, link=seeAll?'<button class="rlink" data-act="raptab" style="margin-top:10px">Voir les rapports de l\'équipe ›</button>':'';
-  if(me.rapport && !S.rapEdit) return h+'<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(me.rapport.heure.replace(':','h'))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
+  if(me.rapport && !S.rapEdit) return h+'<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(rapH(me.rapport.heure))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
   var now=new Date(), wd=now.getDay(), hr=now.getHours();
   if(!me.rapport && !S.rapEdit && (wd===0 || hr<(wd===6?10:16))) return h;
   return h+(S.rapFor===lw?'':rapForm(today(),me));
@@ -811,26 +882,48 @@ function rapBox(){
 function rapSend(day){
   var f={autres:val('r-autres'),diff:val('r-diff'),demain:val('r-demain'),day:day||today()};
   if(!f.autres||!f.autres.trim()){ toast('Écris au moins ce que tu as fait.'); return; }
-  run('saveRapport',S.pin,f).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; S.rapFor=null; render(); toast('Rapport envoyé ✓'); }).catch(err);
+  run('saveRapport',S.pin,f).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapEdit=false; S.rapNo=false; S.rapFor=null; S.rapDraft=null; render(); toast('Rapport envoyé ✓'); }).catch(err);
+}
+/* Heure d'envoi lisible (les anciennes lignes du tableau renvoient une date de 1899). */
+function rapH(h){ h=String(h||''); var m=h.match(/(\d{1,2}):(\d{2})/), late=h.match(/\(le [^)]*\)/); return m?(('0'+m[1]).slice(-2)+'h'+m[2]+(late?' '+late[0]:'')):h; }
+/* Texte du rapport : un paragraphe par ligne, sans pavé. */
+function rapParas(t){ return String(t||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).map(function(x){return '<p>'+esc(x)+'</p>';}).join(''); }
+function rapNums(s){
+  var a=[]; if(s.msg) a.push(s.msg+' message'+(s.msg>1?'s':'')); if(s.appels) a.push(s.appels+' appel'+(s.appels>1?'s':'')); if(s.rdv) a.push(s.rdv+' RDV');
+  if(s.gagnes) a.push(s.gagnes+' inscrit'+(s.gagnes>1?'s':'')); if(s.montant) a.push(s.montant.toLocaleString('fr-FR')+' F'); if(s.lycees) a.push(s.lycees+' lycée'+(s.lycees>1?'s':''));
+  return a.join(' · ');
 }
 function renderRap(){
   setChips([]);
-  var d=S.rapDay||today(), r=S.rap&&S.rap[d], t=today(), y=addDays(t,-1);
+  var d=S.rapDay||today(), r=S.rap&&S.rap[d], t=today(), y=addDays(t,-1), other=d!==t&&d!==y;
   var jl=new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
-  var h='<div class="box" style="padding:12px"><div class="seg"><button class="'+(d===t?'on':'')+'" data-act="rapday" data-d="'+t+'">Aujourd\'hui</button><button class="'+(d===y?'on':'')+'" data-act="rapday" data-d="'+y+'">Hier</button></div>'+
-    '<label class="lbl" style="margin-top:10px">Ou choisir une date</label><input class="in" type="date" id="rp-date" value="'+d+'" max="'+t+'"></div>'+
-    '<div class="grp"><span class="ttl">'+IC('cal')+jl.charAt(0).toUpperCase()+jl.slice(1)+'</span></div>';
+  var h='<div class="rhead"><div class="seg"><button class="'+(d===t?'on':'')+'" data-act="rapday" data-d="'+t+'">Aujourd\'hui</button><button class="'+(d===y?'on':'')+'" data-act="rapday" data-d="'+y+'">Hier</button></div>'+
+    '<label class="rcal" title="Choisir une date" style="'+(other?'background:var(--teal);color:#fff':'')+'">'+IC('cal')+'<input type="date" id="rp-date" value="'+d+'" max="'+t+'"></label></div>';
   if(!r) return void($('main').innerHTML=h+'<div class="empty"><div class="e">⏳</div>Chargement…</div>');
-  var COL={Sandrine:'#0C7C90',Armand:'#EE8434',Mohamed:'#6C5CC4'};
-  h+=r.list.map(function(a){
-    var x=a.rapport;
-    return '<div class="box"><div class="rag"><div class="av" style="width:38px;height:38px;border-radius:50%;background:'+(COL[a.nom]||'#0C7C90')+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">'+esc(a.nom.charAt(0))+'</div>'+
-      '<div><b>'+esc(a.nom)+'</b><div class="hint" style="margin:0">'+esc(a.role||'')+'</div></div>'+
-      (x&&x.statut?'<span class="rpill" style="background:#EEF3F4;color:var(--mut)">'+esc(x.statut)+(x.par?' · noté par '+esc(x.par):'')+'</span>':x?'<span class="rpill ok">Envoyé à '+esc(x.heure.replace(':','h'))+'</span>':'<span class="rpill wait">'+(d===t?'Pas encore envoyé':'Pas de rapport')+'</span>')+'</div>'+
-      rapStats(a.stats)+
-      (!x&&r.tout&&d>=addDays(t,-7)?(S.rapAbs===a.nom?'<div class="cact" style="margin-top:10px;flex-wrap:wrap">'+['Absent(e)','En congé'].map(function(st){return '<button class="b soft sm" data-act="rapmark" data-a="'+esc(a.nom)+'" data-d="'+d+'" data-s="'+st+'">'+st+'</button>';}).join('')+'</div>':'<button class="rlink" data-act="rapabs" data-a="'+esc(a.nom)+'" style="margin-top:6px">Noter une absence</button>'):'')+
-      (x&&!x.statut?'<div class="rtxt"><i>AUTRES TÂCHES</i>'+esc(x.autres)+(x.diff?'<i>DIFFICULTÉS</i>'+esc(x.diff):'')+(x.demain?'<i>PRÉVU DEMAIN</i>'+esc(x.demain):'')+'</div>':'')+'</div>';
-  }).join('');
+  var n=r.list.filter(function(a){return a.rapport;}).length;
+  h+='<div class="grp"><span class="ttl">'+jl.charAt(0).toUpperCase()+jl.slice(1)+'</span><span class="grp-hint" style="margin:0 0 0 auto">'+n+' reçu'+(n>1?'s':'')+' sur '+r.list.length+'</span></div>';
+  var COL={Sandrine:'#0C7C90',Armand:'#EE8434',Mohamed:'#6C5CC4'}, solo=r.list.length===1;
+  h+='<div class="box rlist" style="padding:0">'+r.list.map(function(a){
+    var x=a.rapport, open=solo||S.rapOpen===a.nom, nums=rapNums(a.stats);
+    var pill=x&&x.statut?'<span class="rst2 off">'+esc(x.statut)+'</span>':x?'<span class="rst2 ok">✓ '+esc(rapH(x.heure).replace(/ \(.*$/,''))+'</span>':'<span class="rst2 wait">'+(d===t?'En attente':'Aucun')+'</span>';
+    var body='';
+    if(open){
+      if(x&&x.statut) body+='<div class="rsec"><p style="color:var(--mut)">'+esc(x.statut)+(x.par?' · noté par '+esc(x.par):'')+'</p></div>';
+      if(nums) body+='<div class="rsec"><div class="rnums">📊 '+esc(nums)+'</div></div>';
+      if(x&&!x.statut){
+        body+='<div class="rsec"><h6>Fait '+(d===t?'aujourd\'hui':'ce jour-là')+'</h6>'+rapParas(x.autres)+'</div>';
+        if(x.diff) body+='<div class="rsec"><h6>Difficultés</h6>'+rapParas(x.diff)+'</div>';
+        if(x.demain) body+='<div class="rsec"><h6>Prévu ensuite</h6>'+rapParas(x.demain)+'</div>';
+        if(/\(le /.test(x.heure)) body+='<div class="hint" style="margin-top:8px">Envoyé en retard '+esc((x.heure.match(/\(le [^)]*\)/)||[''])[0])+'</div>';
+      }
+      if(!x){ body+='<div class="rsec"><p style="color:var(--mut)">Pas encore de rapport.</p></div>';
+        if(r.tout&&d>=addDays(t,-7)) body+=S.rapAbs===a.nom?'<div class="cact" style="margin-top:8px;flex-wrap:wrap">'+['Absent(e)','En congé'].map(function(st){return '<button class="b soft sm" data-act="rapmark" data-a="'+esc(a.nom)+'" data-d="'+d+'" data-s="'+st+'">'+st+'</button>';}).join('')+'</div>'
+          :'<button class="rlink" data-act="rapabs" data-a="'+esc(a.nom)+'">Noter une absence</button>'; }
+    }
+    return '<div class="ritem'+(open?' open':'')+'"><button class="rrow" data-act="rapopen" data-a="'+esc(a.nom)+'"><span class="av" style="background:'+(COL[a.nom]||'#0C7C90')+'">'+esc(a.nom.charAt(0))+'</span>'+
+      '<span class="nm"><b>'+esc(a.nom)+'</b><small>'+esc(nums||a.role||'')+'</small></span>'+pill+(solo?'':'<svg class="rchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>')+'</button>'+
+      (open?'<div class="rbody">'+body+'</div>':'')+'</div>';
+  }).join('')+'</div>';
   $('main').innerHTML=h;
 }
 function depRappel(){ if(!S.data||S.data.user!=='Mohamed'||!S.dep||stored('ea_depwk')===semaine()) return '';
@@ -967,7 +1060,7 @@ function drawFtab(){
   b.innerHTML=h; b.scrollTop=0;
 }
 function hideOnlySheetKeep(){ $('sheet').className='sheet'; }
-function hideSheet(){ $('ov').className='ov'; $('sheet').className='sheet'; $('modal').className='modal'; }
+function hideSheet(){ $('sheet').style.height=''; $('ov').className='ov'; $('sheet').className='sheet'; $('modal').className='modal'; }
 function closeSheet(){ var open=$('sheet').className==='sheet open'||$('modal').className==='modal open'; hideSheet(); if(open){ try{ if(history.state&&history.state.ea==='sheet'){ S.skipPop=true; history.back(); } }catch(e){} } }
 function val(id){ var e=$(id); return e?e.value:undefined; }
 
@@ -1619,6 +1712,7 @@ document.addEventListener('click',function(e){
     case 'rapsend': rapSend(el.getAttribute('data-d')); break;
     case 'raplate': S.rapFor=el.getAttribute('data-d'); S.rapNo=false; render(); break;
     case 'raplate0': S.rapFor=null; S.rapLateSkip=true; render(); break;
+    case 'rapopen': var an=el.getAttribute('data-a'); S.rapOpen=S.rapOpen===an?null:an; S.rapAbs=null; render(); break;
     case 'rapabs': S.rapAbs=el.getAttribute('data-a'); render(); break;
     case 'rapmark': run('saveRapport',S.pin,{agent:el.getAttribute('data-a'),day:el.getAttribute('data-d'),statut:el.getAttribute('data-s')}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapAbs=null; render(); toast('C\'est noté ✓'); }).catch(err); break;
     case 'rapno': S.rapNo=true; render(); break;
@@ -1699,6 +1793,17 @@ document.addEventListener('click',function(e){
     case 'bprint': window.print(); break;
     case 'bclose': $('print').className='hide'; try{ if(history.state&&history.state.ea==='print') history.back(); }catch(x){} break;
     case 'pcopy': try{ navigator.clipboard.writeText(el.getAttribute('data-l')).then(function(){toast('Lien copié ✓')}); }catch(x){ toast(esc(el.getAttribute('data-l'))); } break;
+    case 'aiopen': openAi(); break;
+    case 'aiq': aiSend(el.getAttribute('data-m'), ''); if(el.getAttribute('data-m')==='jour'||el.getAttribute('data-m')==='equipe'){} break;
+    case 'aisend': var tx=val('ai-in'); $('ai-in').value=''; aiSend(S.ai.mode, tx||''); break;
+    case 'aimode0': S.ai.mode='libre'; aiDraw(); break;
+    case 'ainew': S.ai={msgs:[],mode:'libre'}; openAi(); break;
+    case 'airetry': S.ai.msgs.splice(-2,2); aiSend(S.ai.last[0],S.ai.last[1]); break;
+    case 'aicopy': var cm=S.ai.msgs[+el.getAttribute('data-i')]; try{ navigator.clipboard.writeText(cm.text).then(function(){toast('Copié ✓')},function(){toast('Copie impossible : sélectionne le texte.')}); }catch(x){ toast('Copie impossible : sélectionne le texte.'); } break;
+    case 'airsend': var rm=S.ai.msgs[+el.getAttribute('data-i')]; run('saveRapport',S.pin,{autres:rm.rapport.autres,diff:rm.rapport.diff,demain:rm.rapport.demain,day:today()}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; rm.sent=true; aiDraw(); toast('Rapport envoyé ✓'); }).catch(err); break;
+    case 'airedit': S.rapDraft=S.ai.msgs[+el.getAttribute('data-i')].rapport; S.rapEdit=true; closeSheet(); tab('today'); setTimeout(function(){ var f=$('r-autres'); if(f) f.scrollIntoView({block:'center'}); },300); break;
+    case 'aikey': var ak=(val('ai-key')||'').trim(); if(ak.length<20){ toast('Colle la clé complète.'); break; }
+      run('setAiKey',S.pin,ak).then(function(){ S.data.aiOn=true; openAi(); toast('Assistant branché ✓'); }).catch(err); break;
     case 'pushon': pushOn(); break;
     case 'pushno': store('ea_pushno','1'); render(); break;
     case 'pushhow': S.pushOpen=1; tab('dash'); break;
