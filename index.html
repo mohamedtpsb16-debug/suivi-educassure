@@ -106,6 +106,11 @@ body.hasfab main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .swp>.box{padding-right:44px}.rapshow{display:block;margin:6px auto 4px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600}
 .aitab{position:fixed;right:0;top:56%;width:30px;height:46px;border:0;border-radius:16px 0 0 16px;background:linear-gradient(160deg,#7B6CD0,#0C7C90);color:#fff;font-size:15px;z-index:30;box-shadow:-2px 4px 14px rgba(12,124,144,.25);opacity:.9;display:flex;align-items:center;justify-content:center;padding-left:3px;transition:width .2s}
 .aitab:active{width:40px}.aitab.hide{display:none}
+.rrep{margin-top:14px;padding-top:12px;border-top:1px solid #F0F2F4}.rr{display:flex;gap:10px;margin-bottom:10px}.rr .rav{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:700}
+.rr small{display:block;color:#93A1A6;font-size:12px;margin-bottom:1px}.rr small b{color:#56676C;font-weight:600}.rr p{margin:0;font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-wrap}
+.rrin{display:flex;align-items:flex-end;gap:6px;background:#F4F5F7;border-radius:20px;padding:4px 4px 4px 14px;margin-top:4px}.rrin textarea{flex:1;border:0;background:transparent;font:inherit;font-size:14px;padding:8px 0;resize:none;min-height:34px;max-height:110px;outline:none}
+.rrin button{width:32px;height:32px;border-radius:50%;border:0;flex:none;background:linear-gradient(135deg,#7B6CD0,#2C96A6);color:#fff;display:flex;align-items:center;justify-content:center}
+.rcnt{font-size:12px;color:#7B6CD0;font-weight:600;white-space:nowrap}
 .rlink{border:0;background:none;color:var(--teal);font-weight:600;padding:6px 0;font-size:14px}
 .rtxt{font-size:13.5px;line-height:1.5;margin-top:10px;white-space:pre-wrap}.rtxt i{display:block;color:var(--mut);font-style:normal;font-weight:700;font-size:11.5px;letter-spacing:.5px;margin-top:8px}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 4px 14px rgba(12,124,144,.05)}
@@ -924,7 +929,7 @@ function rapBox(){
   }
   var me=myRap(); if(!me) return h;
   var seeAll=S.rap[today()].tout, link=seeAll?'<button class="rlink" data-act="raptab" style="margin-top:10px">Voir les rapports de l\'équipe ›</button>':'';
-  if(me.rapport && !S.rapEdit) return h+'<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(rapH(me.rapport.heure))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
+  if(me.rapport && !S.rapEdit) return h+'<div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>✅ <b>'+(me.rapport.statut?'Noté : '+esc(me.rapport.statut):'Rapport du jour envoyé')+'</b> à '+esc(rapH(me.rapport.heure))+'</span><button class="rlink" data-act="rapedit" style="margin-left:auto">Modifier</button>'+((me.rapport.rep||[]).length?'<div style="flex-basis:100%">'+repThread(today(),S.data.user,me.rapport.rep,true,'m')+'</div>':'')+(seeAll?'<div style="flex-basis:100%">'+link+'</div>':'')+'</div>';
   var now=new Date(), wd=now.getDay(), hr=now.getHours();
   if(!me.rapport && !S.rapEdit && (wd===0 || hr<(wd===6?10:16))) return h;
   return h+(S.rapFor===lw?'':rapForm(today(),me));
@@ -943,6 +948,13 @@ function rapNums(s){
   if(s.gagnes) a.push(s.gagnes+' inscrit'+(s.gagnes>1?'s':'')); if(s.montant) a.push(s.montant.toLocaleString('fr-FR')+' F'); if(s.lycees) a.push(s.lycees+' lycée'+(s.lycees>1?'s':''));
   return a.join(' · ');
 }
+/* Conversation sous un rapport : réponses de la direction / de Mohamed, et de l'agent. */
+var RCOL={Sandrine:'#0C7C90',Armand:'#EE8434',Mohamed:'#6C5CC4','Mme KEITA':'#C2577A'};
+function repThread(day,agent,reps,can,k){
+  reps=reps||[]; if(!reps.length&&!can) return '';
+  return '<div class="rrep">'+reps.map(function(r){ return '<div class="rr"><span class="rav" style="background:'+(RCOL[r.de]||'#8A98A0')+'">'+esc(r.de.replace(/^Mme\s+/,'').charAt(0))+'</span><div><small><b>'+esc(r.de)+'</b> · '+esc(rapH(r.le))+'</small><p>'+esc(r.txt)+'</p></div></div>'; }).join('')+
+    (can?'<div class="rrin"><textarea id="rr-'+k+'" rows="1" placeholder="'+(reps.length?'Répondre…':'Écrire une réponse…')+'"></textarea><button data-act="rapreply" data-a="'+esc(agent)+'" data-d="'+day+'" data-k="'+k+'" title="Envoyer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>':'')+'</div>';
+}
 function renderRap(){
   setChips([]);
   var d=S.rapDay||today(), r=S.rap&&S.rap[d], t=today(), y=addDays(t,-1), other=d!==t&&d!==y;
@@ -953,7 +965,7 @@ function renderRap(){
   var n=r.list.filter(function(a){return a.rapport;}).length;
   h+='<div class="grp"><span class="ttl">'+jl.charAt(0).toUpperCase()+jl.slice(1)+'</span><span class="grp-hint" style="margin:0 0 0 auto">'+n+' reçu'+(n>1?'s':'')+' sur '+r.list.length+'</span></div>';
   var COL={Sandrine:'#0C7C90',Armand:'#EE8434',Mohamed:'#6C5CC4'}, solo=r.list.length===1;
-  h+='<div class="box rlist" style="padding:0">'+r.list.map(function(a){
+  h+='<div class="box rlist" style="padding:0">'+r.list.map(function(a,i){
     var x=a.rapport, open=solo||S.rapOpen===a.nom, nums=rapNums(a.stats);
     var pill=x&&x.statut?'<span class="rst2 off">'+esc(x.statut)+'</span>':x?'<span class="rst2 ok">✓ '+esc(rapH(x.heure).replace(/ \(.*$/,''))+'</span>':'<span class="rst2 wait">'+(d===t?'En attente':'Aucun')+'</span>';
     var body='';
@@ -966,12 +978,13 @@ function renderRap(){
         if(x.demain) body+='<div class="rsec"><h6>Prévu ensuite</h6>'+rapParas(x.demain)+'</div>';
         if(/\(le /.test(x.heure)) body+='<div class="hint" style="margin-top:8px">Envoyé en retard '+esc((x.heure.match(/\(le [^)]*\)/)||[''])[0])+'</div>';
       }
+      if(x) body+=repThread(d,a.nom,x.rep,r.tout||a.nom===S.data.user,'t'+i);
       if(!x){ body+='<div class="rsec"><p style="color:var(--mut)">Pas encore de rapport.</p></div>';
         if(r.tout&&d>=addDays(t,-7)) body+=S.rapAbs===a.nom?'<div class="cact" style="margin-top:8px;flex-wrap:wrap">'+['Absent(e)','En congé'].map(function(st){return '<button class="b soft sm" data-act="rapmark" data-a="'+esc(a.nom)+'" data-d="'+d+'" data-s="'+st+'">'+st+'</button>';}).join('')+'</div>'
           :'<button class="rlink" data-act="rapabs" data-a="'+esc(a.nom)+'">Noter une absence</button>'; }
     }
     return '<div class="ritem'+(open?' open':'')+'"><button class="rrow" data-act="rapopen" data-a="'+esc(a.nom)+'"><span class="av" style="background:'+(COL[a.nom]||'#0C7C90')+'">'+esc(a.nom.charAt(0))+'</span>'+
-      '<span class="nm"><b>'+esc(a.nom)+'</b><small>'+esc(nums||a.role||'')+'</small></span>'+pill+(solo?'':'<svg class="rchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>')+'</button>'+
+      '<span class="nm"><b>'+esc(a.nom)+'</b><small>'+esc(nums||a.role||'')+'</small></span>'+(x&&x.rep&&x.rep.length?'<span class="rcnt">💬 '+x.rep.length+'</span>':'')+pill+(solo?'':'<svg class="rchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>')+'</button>'+
       (open?'<div class="rbody">'+body+'</div>':'')+'</div>';
   }).join('')+'</div>';
   $('main').innerHTML=h;
@@ -1764,6 +1777,8 @@ document.addEventListener('click',function(e){
     case 'raphide': rapHide(); break;
     case 'rapshow': store('ea_raphide',null); render(); break;
     case 'raplate0': S.rapFor=null; S.rapLateSkip=true; render(); break;
+    case 'rapreply': var rk=el.getAttribute('data-k'), rt=(val('rr-'+rk)||'').trim(); if(!rt){ toast('Écris ta réponse.'); break; }
+      el.disabled=true; run('replyRapport',S.pin,{day:el.getAttribute('data-d'),agent:el.getAttribute('data-a'),text:rt}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; render(); toast('Réponse envoyée ✓'); }).catch(function(e){ el.disabled=false; err(e); }); break;
     case 'rapopen': var an=el.getAttribute('data-a'); S.rapOpen=S.rapOpen===an?null:an; S.rapAbs=null; render(); break;
     case 'rapabs': S.rapAbs=el.getAttribute('data-a'); render(); break;
     case 'rapmark': run('saveRapport',S.pin,{agent:el.getAttribute('data-a'),day:el.getAttribute('data-d'),statut:el.getAttribute('data-s')}).then(function(r){ S.rap=S.rap||{}; S.rap[r.day]=r; S.rapAbs=null; render(); toast('C\'est noté ✓'); }).catch(err); break;
