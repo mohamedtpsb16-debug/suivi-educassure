@@ -544,6 +544,7 @@ function logout(silent){ store('ea_pin',null); store('ea_data',null); store('ea_
   $('app').className='hide'; $('login').className=''; $('pin').value='';
   $('lerr').textContent = silent===true ? 'Code expiré ou modifié : entre ton code.' : ''; }
 function start(){ $('login').className='hide'; $('app').className='';
+  try{ var dl=(location.search.match(/[?&]rap=(\d{4}-\d{2}-\d{2})/)||[])[1]; if(dl){ S.rapDay=dl; S.tab='rap'; history.replaceState(null,'',location.pathname); } }catch(e){}
   render(); load(); if(!S.dep){ try{ S.dep=JSON.parse(stored('ea_dep')||'null'); }catch(e){} }
   if(!S.data) restore().then(function(c){ if(c && c.kinds && !S.data){ S.data=c; hello(); render(); } }); }
 function hello(){ var d=S.data; $('hello').textContent='Bonjour '+d.user+' 👋';
@@ -959,7 +960,8 @@ function renderRap(){
   setChips([]);
   var d=S.rapDay||today(), r=S.rap&&S.rap[d], t=today(), y=addDays(t,-1), other=d!==t&&d!==y;
   var jl=new Date(d+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
-  var h='<div class="rhead"><div class="seg"><button class="'+(d===t?'on':'')+'" data-act="rapday" data-d="'+t+'">Aujourd\'hui</button><button class="'+(d===y?'on':'')+'" data-act="rapday" data-d="'+y+'">Hier</button></div>'+
+  var back=(S.data&&S.data.role!=='Direction')?'<button class="rlink" data-act="tab" data-t="dash" style="margin:0 0 8px 2px">‹ Résultats</button>':'';
+  var h=back+'<div class="rhead"><div class="seg"><button class="'+(d===t?'on':'')+'" data-act="rapday" data-d="'+t+'">Aujourd\'hui</button><button class="'+(d===y?'on':'')+'" data-act="rapday" data-d="'+y+'">Hier</button></div>'+
     '<label class="rcal" title="Choisir une date" style="'+(other?'background:var(--teal);color:#fff':'')+'">'+IC('cal')+'<input type="date" id="rp-date" value="'+d+'" max="'+t+'"></label></div>';
   if(!r) return void($('main').innerHTML=h+'<div class="empty"><div class="e">⏳</div>Chargement…</div>');
   var n=r.list.filter(function(a){return a.rapport;}).length;
@@ -1330,7 +1332,8 @@ function renderDash(list){
   var mois=list.filter(function(p){return (p.date||'').slice(0,7)===ym});
   var rdvM=list.filter(function(p){return (p.rdv||'').slice(0,7)===ym}).length;
   var enc=S.team?Object.keys(S.team).reduce(function(a,n){ return a+((S.team[n].mois||{}).montant||0); },0):null;
-  var rl=(S.data.user==='Mohamed'||S.data.role==='Direction')?'<button class="box" data-act="raptab" style="width:100%;text-align:left;border:0;display:flex;align-items:center;gap:10px;font-size:15px"><span>📝</span><b>Rapports de l\'équipe</b><span style="margin-left:auto;color:var(--teal)">›</span></button>':'';
+  var tout=(S.data.user==='Mohamed'||S.data.role==='Direction');
+  var rl=(tout||S.data.ecriture)?'<button class="box" data-act="raptab" style="width:100%;text-align:left;border:0;display:flex;align-items:center;gap:10px;font-size:15px"><span>📝</span><b>'+(tout?'Rapports de l\'équipe':'Mes rapports')+'</b><span style="margin-left:auto;color:var(--teal)">›</span></button>':'';
   var h=rl+'<div class="rhero"><div class="m">'+mn(ym).charAt(0).toUpperCase()+mn(ym).slice(1)+' '+ym.slice(0,4)+'</div>'+
     '<div class="stats"><div><b>'+mois.length+'</b><span>fiches</span></div><div><b>'+rdvM+'</b><span>rendez-vous</span></div><div><b>'+(enc==null?'…':enc>=1e6?(enc/1e6).toFixed(1).replace('.',',')+' M':enc>=1e3?Math.round(enc/1e3)+' k':enc)+'</b><span>FCFA encaissés</span></div></div>'+
     '<button class="lnk" data-act="bilan" data-m="'+ym+'"><span>📄 Bilan pour la Direction</span><span>›</span></button></div>';
